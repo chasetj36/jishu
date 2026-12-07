@@ -1,0 +1,4 @@
+/target/
+/config/application*.properties
+/config/application*.yml
+/config/application*.yaml

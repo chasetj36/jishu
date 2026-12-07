@@ -1,0 +1,32 @@
+.statistics-hero { padding-bottom: 54px; }
+.statistics-actions { margin-bottom: 13px; }
+.statistics-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: white;
+  text-decoration: none;
+}
+.statistics-back:hover, .statistics-back:focus-visible { color: white; text-decoration: underline; }
+.statistics-card { display: block; padding: 16px; }
+.statistics-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.statistics-card h2 { font-size: 1.05rem; }
+.statistics-card-header p { margin-top: 4px; font-size: .83rem; }
+.statistics-metric { display: grid; justify-items: end; flex: none; text-align: end; }
+.statistics-metric strong { font-size: 1.48rem; color: #315cde; line-height: 1; font-variant-numeric: tabular-nums; }
+.statistics-metric span { color: var(--muted); font-size: .73rem; margin-top: 4px; }
+.statistics-chart { width: 100%; height: clamp(194px, 45vw, 248px); margin-top: 6px; }
+.statistics-card .statistics-summary {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #f3f6ff;
+  color: #3d5277;
+  font-size: .83rem;
+}
+.statistics-values { margin: 12px 0; color: var(--ink); }

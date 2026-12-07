@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>成绩统计 · 绩枢</title>
+  <link rel="stylesheet" href="/assets/bootstrap.min.css">
+  <link rel="stylesheet" href="/assets/app.css">
+  <link rel="stylesheet" href="/assets/statistics.css">
+  <script src="/assets/vendor/echarts/echarts.min.js" defer></script>
+  <script src="/assets/scores-common.js" defer></script>
+  <script src="/assets/statistics.js" defer></script>
+</head>
+<body class="dashboard statistics-page" data-role="student">
+  <header class="dashboard-hero statistics-hero">
+    <div class="container dashboard-width">
+      <div class="d-flex justify-content-between align-items-center gap-2 statistics-actions">
+        <a class="statistics-back" href="/student">‹ 返回学生首页</a>
+        <button id="statistics-refresh" class="btn logout-button" type="button">刷新</button>
+      </div>
+      <h1>成绩统计</h1>
+      <p class="identity-line">仅统计已发布的课程成绩</p>
+    </div>
+  </header>
+  <main class="container dashboard-width dashboard-body">
+    <section class="card dashboard-card" id="statistics-state" role="status">
+      <h2 id="statistics-state-title">正在加载统计…</h2>
+      <p id="statistics-state-copy"></p>
+    </section>
+    <div id="statistics-content" hidden>
+      <p id="statistics-fallback-message" class="alert alert-secondary" role="status" hidden>图表暂时无法显示，以下为同一统计结果。</p>
+      <section class="card dashboard-card statistics-card" aria-labelledby="gpa-title">
+        <header class="statistics-card-header">
+          <div>
+            <h2 id="gpa-title">GPA 变化趋势</h2>
+            <p>历年学期 · 满分 4.00</p>
+          </div>
+          <div class="statistics-metric">
+            <strong id="gpa-latest"></strong>
+            <span>最近学期 GPA</span>
+          </div>
+        </header>
+        <div id="gpa-chart" class="statistics-chart" role="img" aria-labelledby="gpa-title"></div>
+        <ul id="gpa-fallback" class="statistics-values" hidden></ul>
+        <p id="gpa-summary" class="statistics-summary"></p>
+      </section>
+      <section class="card dashboard-card statistics-card" aria-labelledby="distribution-title">
+        <header class="statistics-card-header">
+          <div>
+            <h2 id="distribution-title">分数段分布</h2>
+            <p id="distribution-semester"></p>
+          </div>
+          <div class="statistics-metric">
+            <strong id="distribution-total"></strong>
+            <span>已发布课程</span>
+          </div>
+        </header>
+        <div id="distribution-chart" class="statistics-chart" role="img" aria-labelledby="distribution-title"></div>
+        <ul id="distribution-fallback" class="statistics-values" hidden></ul>
+        <p id="distribution-summary" class="statistics-summary"></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

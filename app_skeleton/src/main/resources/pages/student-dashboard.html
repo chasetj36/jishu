@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN" class="student-nav-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>学生首页 · 绩枢</title>
+  <link rel="stylesheet" href="/assets/bootstrap.min.css">
+  <link rel="stylesheet" href="/assets/app.css">
+  <link rel="stylesheet" href="/assets/page-frame.css">
+  <script src="/assets/vendor/echarts/echarts.min.js" defer></script>
+  <script src="/assets/scores-common.js" defer></script>
+  <script src="/assets/dashboard.js" defer></script>
+</head>
+<body class="dashboard student-home page-frame-host" data-role="student">
+  <svg class="visually-hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="home-icon-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+    <symbol id="home-icon-scores" viewBox="0 0 24 24"><path d="M6 20v-5m6 5V10m6 10V4"/></symbol>
+    <symbol id="home-icon-statistics" viewBox="0 0 24 24"><path d="M21.2 15.9A10 10 0 1 1 8 2.8M22 12A10 10 0 0 0 12 2v10z"/></symbol>
+    <symbol id="home-icon-warning" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4m0 4h.01"/></symbol>
+    <symbol id="home-icon-rest" viewBox="0 0 24 24"><path d="M6.5 8h11a4 4 0 0 1 3.9 3.2l1 4.8a2.4 2.4 0 0 1-3.9 2.2L16 16H8l-2.5 2.2A2.4 2.4 0 0 1 1.6 16l1-4.8A4 4 0 0 1 6.5 8ZM7 10.5v4m-2-2h4m6 0h.01m3.5 0h.01"/></symbol>
+  </svg>
+  <div class="page-frame page-frame--with-nav">
+    <header class="dashboard-hero">
+      <div class="container dashboard-width d-flex align-items-start justify-content-between gap-3">
+        <div>
+          <h1>你好，%s</h1>
+          <p class="identity-line">%s <span aria-hidden="true">·</span> <span id="overview-semester">%s</span> 学期</p>
+        </div>
+        <a class="overview-bell" href="/student/warning" data-warning-link aria-label="查看学业预警">
+          <svg aria-hidden="true"><use href="#home-icon-bell"/></svg>
+          <span id="overview-alert-dot" hidden></span>
+        </a>
+      </div>
+    </header>
+    <main class="container dashboard-width dashboard-body" id="student-overview">
+      <p id="page-notice" class="alert alert-warning" role="status" hidden></p>
+      <dl class="card dashboard-metrics overview-metrics" aria-label="学期概览">
+        <div><dt>在修课程</dt><dd id="overview-course-count">—</dd></div>
+        <div><dt>加权平均分</dt><dd id="overview-average">—</dd></div>
+        <div><dt>平均学分绩点</dt><dd id="overview-gpa">—</dd></div>
+      </dl>
+      <nav class="row g-2 overview-shortcuts" aria-label="快捷入口">
+        <div class="col"><a id="dashboard-primary-action" class="card overview-shortcut" href="/student/scores" data-scores-link>
+          <span class="overview-icon overview-blue"><svg aria-hidden="true"><use href="#home-icon-scores"/></svg></span>成绩查询
+        </a></div>
+        <div class="col"><a id="dashboard-statistics-action" class="card overview-shortcut" href="/student/statistics">
+          <span class="overview-icon overview-purple"><svg aria-hidden="true"><use href="#home-icon-statistics"/></svg></span>成绩统计
+        </a></div>
+        <div class="col"><a id="dashboard-warning-action" class="card overview-shortcut" href="/student/warning" data-warning-link>
+          <span class="overview-icon overview-amber"><svg aria-hidden="true"><use href="#home-icon-warning"/></svg></span>学业预警
+        </a></div>
+        <div class="col"><a id="dashboard-rest-action" class="card overview-shortcut" href="/student/rest">
+          <span class="overview-icon overview-mint"><svg aria-hidden="true"><use href="#home-icon-rest"/></svg></span>学习休息
+        </a></div>
+      </nav>
+      <section class="card overview-trend" aria-labelledby="overview-trend-title">
+        <div class="d-flex align-items-center justify-content-between gap-2">
+          <h2 id="overview-trend-title">GPA 小趋势</h2>
+          <div class="overview-trend-actions">
+            <button class="btn btn-outline-primary btn-sm" id="overview-simulation-toggle" type="button"
+                    aria-controls="overview-simulation" aria-expanded="false">试算绩点</button>
+            <a class="stretched-link" href="/student/statistics">查看统计 <span aria-hidden="true">›</span></a>
+          </div>
+        </div>
+        <div class="overview-trend-content" id="overview-trend-content" hidden>
+          <div class="overview-trend-summary">
+            <span id="overview-trend-semester"></span>
+            <strong id="overview-trend-gpa"></strong>
+            <span id="overview-trend-change" hidden></span>
+          </div>
+          <div id="overview-trend-chart" role="img" hidden></div>
+        </div>
+        <p id="overview-trend-fallback" hidden></p>
+        <p id="overview-trend-context" hidden></p>
+        <p id="overview-trend-status" role="status">正在加载 GPA 趋势…</p>
+        <button class="btn btn-outline-primary" id="overview-trend-retry" type="button" hidden>重试</button>
+      </section>
+      <section class="card overview-simulation" id="overview-simulation" aria-labelledby="overview-simulation-title" hidden>
+        <div class="d-flex align-items-center justify-content-between gap-2">
+          <h2 id="overview-simulation-title">绩点目标试算</h2>
+          <button class="btn btn-link overview-simulation-cancel" id="overview-simulation-cancel" type="button">取消</button>
+        </div>
+        <p class="overview-simulation-help">输入一门尚未计入正式 GPA 的课程，用于本次试算。</p>
+        <p id="overview-simulation-status" role="status"></p>
+        <button class="btn btn-outline-primary btn-sm" id="overview-simulation-retry" type="button" hidden>重试读取成绩</button>
+        <form id="overview-simulation-form" method="get" novalidate>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label" for="overview-simulation-credit">课程学分</label>
+              <input class="form-control" id="overview-simulation-credit" type="number" min="0" step="any"
+                     inputmode="decimal" placeholder="例如 3" aria-describedby="overview-simulation-credit-error" required>
+              <p class="overview-simulation-error" id="overview-simulation-credit-error" hidden></p>
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="overview-simulation-score">预计成绩</label>
+              <input class="form-control" id="overview-simulation-score" type="number" min="0" max="100" step="any"
+                     inputmode="decimal" placeholder="0–100" aria-describedby="overview-simulation-score-error" required>
+              <p class="overview-simulation-error" id="overview-simulation-score-error" hidden></p>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-2">
+            <button class="btn btn-outline-secondary btn-sm" type="reset">清空</button>
+            <button class="btn btn-primary btn-sm" id="overview-simulation-submit" type="submit" disabled>计算绩点</button>
+          </div>
+        </form>
+        <div class="overview-simulation-result" id="overview-simulation-result" role="status" hidden>
+          <dl class="dashboard-metrics">
+            <div><dt>当前 GPA</dt><dd id="overview-simulation-current"></dd></div>
+            <div><dt>预计 GPA</dt><dd id="overview-simulation-expected"></dd></div>
+            <div><dt>变化值</dt><dd id="overview-simulation-delta"></dd></div>
+          </dl>
+          <p id="overview-simulation-note" hidden>仅按模拟课程计算</p>
+        </div>
+      </section>
+      <div class="overview-results">
+        <section class="card overview-publication" id="overview-publication" aria-labelledby="overview-publication-title" hidden>
+          <div class="d-flex justify-content-between align-items-center gap-2">
+            <h2 id="overview-publication-title">成绩发布进度</h2>
+            <div class="overview-publication-count">
+              <strong id="overview-publication-ratio"></strong><span> 门已发布</span>
+            </div>
+          </div>
+          <progress id="overview-publication-bar" max="1" value="0" aria-label="已发布成绩进度"></progress>
+          <div class="overview-publication-meta">
+            <span id="overview-publication-state"></span>
+            <span>待发布 <strong id="overview-pending-count"></strong> 门</span>
+          </div>
+          <p id="overview-publication-note" role="status"></p>
+        </section>
+        <section class="card overview-latest" aria-labelledby="overview-title">
+          <div class="d-flex justify-content-between align-items-center gap-2">
+            <h2 id="overview-title">最新成绩</h2>
+            <a href="/student/scores" data-scores-link>查看全部 <span aria-hidden="true">›</span></a>
+          </div>
+          <div id="overview-list" class="overview-list"></div>
+          <p id="overview-status" class="overview-status" role="status">正在加载学期概览…</p>
+          <button id="overview-retry" class="btn btn-outline-primary" type="button" hidden>重新加载</button>
+        </section>
+      </div>
+      <a class="overview-reminder" href="/student/warning" data-warning-link aria-labelledby="overview-warning-title">
+        <span class="overview-icon overview-amber"><svg aria-hidden="true"><use href="#home-icon-warning"/></svg></span>
+        <span>
+          <strong id="overview-warning-title">学业提醒</strong>
+          <span id="overview-warning-text">正在加载学业提醒…</span>
+        </span>
+        <span class="overview-warning-action" aria-hidden="true">查看预警 ›</span>
+      </a>
+    </main>
+    <!-- student-nav -->
+  </div>
+  <template id="overview-score-template">
+    <a class="overview-score">
+      <span class="overview-score-icon" aria-hidden="true"></span>
+      <span>
+        <strong class="overview-score-name"></strong>
+        <span class="overview-score-meta"><time></time><span class="overview-score-info"></span></span>
+      </span>
+      <span class="overview-score-value"></span>
+      <span class="overview-grade"></span>
+    </a>
+  </template>
+</body>
+</html>

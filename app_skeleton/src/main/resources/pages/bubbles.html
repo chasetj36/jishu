@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>贪吃泡泡龙 · 绩枢</title>
+  <link rel="stylesheet" href="/assets/bootstrap.min.css">
+  <link rel="stylesheet" href="/assets/app.css">
+  <link rel="stylesheet" href="/assets/games/rest.css">
+  <script src="/assets/games/canvas-game.js" defer></script>
+  <script src="/assets/games/bubbles.js" defer></script>
+</head>
+<body class="dashboard rest-page" data-role="student">
+  <header class="dashboard-hero rest-hero">
+    <div class="container rest-width">
+      <a id="rest-back" class="rest-back" href="/student/rest">‹ 返回学习休息</a>
+      <h1>贪吃泡泡龙</h1>
+    </div>
+  </header>
+  <main class="container rest-width rest-body">
+    <section class="card game-shell">
+      <div class="game-tools">
+        <span class="game-stat">关卡 <output id="level">1</output></span>
+        <span class="game-stat">得分 <output id="score">0</output></span>
+        <button id="next" class="btn btn-success game-button" type="button" hidden>下一关</button>
+        <button id="reset" class="btn btn-primary game-button" type="button">重新开始</button>
+      </div>
+      <canvas id="board" width="720" height="420" aria-label="点按画布瞄准发射泡泡">当前浏览器不支持 Canvas。</canvas>
+      <p class="game-hint">点按画布瞄准并发射。三个或更多相连的同色泡泡会消除。</p>
+    </section>
+  </main>
+</body>
+</html>

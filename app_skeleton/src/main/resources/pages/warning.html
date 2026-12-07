@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学业预警 · 绩枢</title>
+  <link rel="stylesheet" href="/assets/bootstrap.min.css">
+  <link rel="stylesheet" href="/assets/app.css">
+  <link rel="stylesheet" href="/assets/warning.css">
+  <script src="/assets/scores-common.js" defer></script>
+  <script src="/assets/warning.js" defer></script>
+</head>
+<body class="dashboard warning-page" data-role="student">
+  <header class="dashboard-hero warning-hero">
+    <div class="container dashboard-width">
+      <div class="d-flex justify-content-between align-items-center gap-2 warning-actions">
+        <a class="warning-back" href="/student">‹ 返回学生首页</a>
+        <button id="warning-refresh" class="btn logout-button" type="button">刷新</button>
+      </div>
+      <h1>学业预警</h1>
+      <p class="identity-line">按已发布成绩核算风险与累计学分</p>
+    </div>
+  </header>
+  <main class="container dashboard-width dashboard-body">
+    <div class="card dashboard-card warning-filter">
+      <label for="warning-semester">查询学期</label>
+      <select id="warning-semester" class="form-select" disabled></select>
+    </div>
+    <section class="card dashboard-card" id="warning-state" role="status">
+      <h2 id="warning-state-title">正在加载学业预警…</h2>
+      <p id="warning-state-copy" hidden></p>
+    </section>
+    <div id="warning-content" hidden>
+      <section class="card dashboard-card warning-progress" aria-labelledby="credit-title">
+        <h2 id="credit-title">学分进度</h2>
+        <p id="credit-semester"></p>
+        <div class="credit-layout">
+          <div class="credit-ring">
+            <canvas id="credit-canvas" width="118" height="118" aria-hidden="true"></canvas>
+            <div class="credit-ring-center">
+              <strong id="credit-percent"></strong>
+              <span>完成比例</span>
+            </div>
+          </div>
+          <dl class="credit-details">
+            <div><dt>已获学分</dt><dd id="credit-earned"></dd></div>
+            <div><dt>应修学分</dt><dd id="credit-required"></dd></div>
+          </dl>
+        </div>
+        <p id="credit-plan-note" class="credit-plan-note" role="status" hidden></p>
+      </section>
+      <section class="card dashboard-card" aria-labelledby="warning-risk-title">
+        <div class="d-flex justify-content-between align-items-center gap-2">
+          <h2 id="warning-risk-title">风险科目</h2>
+          <span id="warning-risk-count" class="warning-risk-count"></span>
+        </div>
+        <div id="warning-risks" class="warning-risks"></div>
+        <p id="warning-empty-risks" class="warning-empty-risks" hidden></p>
+      </section>
+      <section class="card dashboard-card" id="warning-suggestions" aria-labelledby="warning-suggestions-title" hidden>
+        <h2 id="warning-suggestions-title">提升建议</h2>
+        <ul id="warning-suggestion-list" class="warning-suggestion-list"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

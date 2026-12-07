@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN" class="student-nav-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>成绩查询 · 绩枢</title>
+  <link rel="stylesheet" href="/assets/bootstrap.min.css">
+  <link rel="stylesheet" href="/assets/app.css">
+  <link rel="stylesheet" href="/assets/scores.css">
+  <link rel="stylesheet" href="/assets/page-frame.css">
+  <script src="/assets/scores-common.js" defer></script>
+  <script src="/assets/scores-list.js" defer></script>
+</head>
+<body class="dashboard score-page grade-query-page page-frame-host" data-role="student">
+  <div class="page-frame page-frame--with-nav">
+    <header class="dashboard-hero">
+      <div class="container dashboard-width">
+        <h1>成绩查询</h1>
+      </div>
+    </header>
+    <main class="container dashboard-width dashboard-body">
+      <section class="card dashboard-card" aria-label="成绩筛选">
+        <div class="row g-2 align-items-end">
+          <div class="col-8 col-sm-4">
+            <label class="form-label" for="grade-semester">学期</label>
+            <select id="grade-semester" class="form-select" disabled></select>
+          </div>
+          <div class="col-4 col-sm-2 order-sm-last">
+            <button id="grade-refresh" class="btn btn-outline-primary w-100" type="button">刷新</button>
+          </div>
+          <div class="col-6 col-sm-3">
+            <label class="form-label" for="grade-sort">排序字段</label>
+            <select id="grade-sort" class="form-select">
+              <option value="score">分数</option><option value="credit">学分</option>
+            </select>
+          </div>
+          <div class="col-6 col-sm-3">
+            <label class="form-label" for="grade-order">顺序</label>
+            <select id="grade-order" class="form-select">
+              <option value="desc">由高到低</option><option value="asc">由低到高</option>
+            </select>
+          </div>
+        </div>
+        <div class="grade-local-filters">
+          <div>
+            <label class="form-label" for="grade-search">搜索课程</label>
+            <div class="grade-search-field">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+              <input id="grade-search" class="form-control" type="search" placeholder="输入课程名或教师名"
+                     autocomplete="off" aria-controls="grade-list" disabled>
+            </div>
+          </div>
+          <div class="grade-status-filters" role="group" aria-label="成绩状态">
+            <button class="btn grade-status-button" type="button" data-grade-status="all" aria-pressed="true" aria-controls="grade-list" disabled>
+              全部 <span class="grade-status-count">—</span>
+            </button>
+            <button class="btn grade-status-button" type="button" data-grade-status="published" aria-pressed="false" aria-controls="grade-list" disabled>
+              已发布 <span class="grade-status-count">—</span>
+            </button>
+            <button class="btn grade-status-button" type="button" data-grade-status="pending" aria-pressed="false" aria-controls="grade-list" disabled>
+              待发布 <span class="grade-status-count">—</span>
+            </button>
+            <button class="btn grade-status-button" type="button" data-grade-status="failed" aria-pressed="false" aria-controls="grade-list" disabled>
+              不及格 <span class="grade-status-count">—</span>
+            </button>
+          </div>
+        </div>
+      </section>
+      <p id="grade-message" class="alert alert-light" role="status" hidden></p>
+      <section id="grade-summary" class="card score-summary" aria-label="学期汇总" hidden>
+        <dl class="dashboard-metrics">
+          <div><dt>课程</dt><dd id="grade-count"></dd></div>
+          <div><dt>加权平均分</dt><dd id="grade-average"></dd></div>
+          <div><dt>平均学分绩点</dt><dd id="grade-gpa"></dd></div>
+        </dl>
+        <p id="grade-summary-note" class="grade-summary-note" hidden></p>
+      </section>
+      <div class="grade-workspace" id="grade-workspace" hidden>
+        <section id="grade-results" class="card dashboard-card" aria-labelledby="grade-list-title">
+          <div class="grade-list-header">
+            <h2 id="grade-list-title">课程成绩</h2>
+            <span id="grade-result-count" role="status"></span>
+          </div>
+          <div id="grade-list" class="grade-list" aria-label="课程成绩列表"></div>
+          <div id="grade-empty" class="grade-empty" hidden>
+            <p id="grade-empty-text" role="status"></p>
+            <button id="grade-clear" class="btn btn-outline-primary btn-sm" type="button" hidden>清除筛选</button>
+          </div>
+        </section>
+        <aside class="grade-detail-pane" aria-label="单科详情">
+          <section id="grade-detail-placeholder" class="card dashboard-card grade-detail-placeholder">
+            <h2>单科详情</h2>
+            <p>选择已发布的课程查看详情。</p>
+          </section>
+          <section id="grade-detail" class="card dashboard-card" aria-labelledby="detail-course" hidden>
+            <div class="grade-detail-heading">
+              <div>
+                <h2 id="detail-course" tabindex="-1"></h2>
+                <p id="detail-semester"></p>
+              </div>
+              <button id="grade-return" class="btn btn-outline-primary btn-sm grade-return" type="button">
+                <span aria-hidden="true">‹</span> 返回课程列表
+              </button>
+            </div>
+            <p id="grade-detail-status" role="status" hidden></p>
+            <div id="grade-detail-body" hidden>
+              <div class="score-detail-grid">
+                <div id="detail-ring" class="detail-ring">
+                  <div><strong id="detail-score"></strong><small>百分制</small></div>
+                </div>
+                <dl class="detail-metrics">
+                  <div><dt>等级</dt><dd id="detail-grade"></dd></div>
+                  <div><dt>绩点</dt><dd id="detail-gpa"></dd></div>
+                  <div><dt>学分 / 考核</dt><dd id="detail-credit"></dd></div>
+                </dl>
+              </div>
+              <dl id="detail-class-stats" class="detail-class-stats">
+                <div><dt>已发布成绩排名</dt><dd id="detail-ranking"></dd></div>
+                <div><dt>已发布人数／选课人数</dt><dd id="detail-class-count"></dd></div>
+                <div><dt>班级均分</dt><dd id="detail-class-average"></dd></div>
+              </dl>
+              <p id="detail-class-empty" class="detail-class-empty" hidden>暂无班级统计</p>
+              <div id="detail-comparison">
+                <div class="d-flex flex-wrap justify-content-between gap-2">
+                  <span>与班级均分对比</span><strong id="detail-difference"></strong>
+                </div>
+                <div id="detail-track" class="detail-track" aria-hidden="true"><span></span><i></i></div>
+                <div class="d-flex justify-content-between text-secondary small"><span>0</span><span>100</span></div>
+              </div>
+              <section class="detail-insight" aria-labelledby="detail-insight-title">
+                <h3 id="detail-insight-title">学业解读</h3>
+                <p id="detail-passing-summary" class="detail-passing-summary"></p>
+                <p id="detail-class-summary" hidden></p>
+                <a id="detail-warning-link" class="btn btn-outline-primary btn-sm" hidden>查看学业预警</a>
+              </section>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <!-- student-nav -->
+  </div>
+</body>
+</html>

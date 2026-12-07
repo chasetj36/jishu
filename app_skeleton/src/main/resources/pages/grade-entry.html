@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>成绩录入 · 绩枢</title>
+  <link rel="stylesheet" href="/assets/bootstrap.min.css">
+  <link rel="stylesheet" href="/assets/app.css">
+  <link rel="stylesheet" href="/assets/scores.css">
+  <script src="/assets/scores-common.js" defer></script>
+  <script src="/assets/score-entry.js" defer></script>
+</head>
+<body class="dashboard score-page" data-role="teacher">
+  <header class="dashboard-hero">
+    <div class="container dashboard-width">
+      <a class="score-back" href="/teacher">‹ 返回工作台</a>
+      <h1>成绩录入</h1>
+    </div>
+  </header>
+  <main class="container dashboard-width dashboard-body">
+    <form id="score-entry-form" class="card dashboard-card score-form" method="post" action="/api/scores" novalidate>
+      <fieldset id="entry-controls" disabled>
+        <div class="row g-3 mb-3">
+          <div class="col-sm-5">
+            <label class="form-label" for="entry-semester">学期</label>
+            <select id="entry-semester" class="form-select" required></select>
+          </div>
+          <div class="col-sm-7">
+            <label class="form-label" for="entry-course">授课课程</label>
+            <select id="entry-course" class="form-select" required></select>
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="entry-student">学生</label>
+            <select id="entry-student" class="form-select" required></select>
+          </div>
+        </div>
+        <div class="score-input-panel mb-3">
+          <label class="form-label" for="entry-score">百分制分数</label>
+          <div class="score-input-line">
+            <input id="entry-score" name="score" type="text" inputmode="decimal" maxlength="6"
+                   autocomplete="off" placeholder="—" aria-describedby="entry-score-rule entry-error" required>
+            <span>分</span>
+          </div>
+          <p id="entry-score-rule">0–100 分，最多两位小数</p>
+        </div>
+        <label class="form-label" for="entry-remark">备注 <small>选填</small></label>
+        <input id="entry-remark" class="form-control mb-3" name="remark" type="text" maxlength="120">
+        <button id="save-score" class="btn score-cta w-100" type="submit">保存成绩</button>
+      </fieldset>
+      <p id="entry-error" class="text-danger score-message" role="alert" hidden></p>
+      <button id="entry-retry" type="button" class="btn btn-outline-secondary mt-3" hidden>重试加载</button>
+    </form>
+    <section id="entry-result" class="card dashboard-card" aria-live="polite" hidden>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <h2 id="entry-result-title"></h2>
+        <span id="entry-status" class="score-status"></span>
+      </div>
+      <p id="entry-result-context"></p>
+      <dl class="score-receipt">
+        <div><dt>成绩编号</dt><dd id="entry-score-id"></dd></div>
+        <div><dt>分值</dt><dd id="entry-result-score"></dd></div>
+      </dl>
+      <p id="entry-publish-note" class="mb-3" hidden>发布后，学生可查询此分值。</p>
+      <button id="publish-score" class="btn score-cta" type="button" hidden>发布成绩</button>
+    </section>
+  </main>
+</body>
+</html>

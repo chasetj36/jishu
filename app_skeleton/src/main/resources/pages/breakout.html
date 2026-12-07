@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>打砖块 · 绩枢</title>
+  <link rel="stylesheet" href="/assets/bootstrap.min.css">
+  <link rel="stylesheet" href="/assets/app.css">
+  <link rel="stylesheet" href="/assets/games/rest.css">
+  <script src="/assets/games/canvas-game.js" defer></script>
+  <script src="/assets/games/breakout.js" defer></script>
+</head>
+<body class="dashboard rest-page" data-role="student">
+  <header class="dashboard-hero rest-hero">
+    <div class="container rest-width">
+      <a id="rest-back" class="rest-back" href="/student/rest">‹ 返回学习休息</a>
+      <h1>打砖块</h1>
+    </div>
+  </header>
+  <main class="container rest-width rest-body">
+    <section class="card game-shell">
+      <div class="game-tools">
+        <span class="game-stat">得分 <output id="score">0</output></span>
+        <span class="game-stat">生命 <output id="lives">3</output></span>
+        <button id="start" class="btn btn-primary game-button" type="button">开始游戏</button>
+      </div>
+      <canvas id="board" width="720" height="420" aria-label="打砖块游戏画布">当前浏览器不支持 Canvas。</canvas>
+      <p class="game-hint">开始后拖动挡板接球。也可用左右方向键移动。</p>
+    </section>
+  </main>
+</body>
+</html>

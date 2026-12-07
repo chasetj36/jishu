@@ -1,0 +1,65 @@
+.rest-width { max-width: 760px; padding-inline: 16px; }
+.rest-hero { padding: 10px 0 53px; }
+.rest-hero h1 { margin: 7px 0 0; }
+.rest-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: white;
+  text-decoration: none;
+}
+.rest-back:hover, .rest-back:focus-visible { color: white; text-decoration: underline; }
+.rest-body { position: relative; margin-top: -30px; padding-bottom: 24px; }
+.rest-choice {
+  min-height: 114px;
+  flex-direction: row;
+  align-items: center;
+  gap: 13px;
+  padding: 13px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.rest-choice:hover, .rest-choice:focus-visible { border-color: #a6bbfb; color: var(--ink); }
+.rest-choice-copy { flex: 1; min-width: 0; }
+.rest-choice h2 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.rest-choice p { margin: 5px 0 0; font-size: .84rem; color: var(--muted); }
+.rest-arrow { color: #315cde; font-size: 1.5rem; }
+.rest-preview {
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  grid-template-columns: repeat(3, 12px);
+  gap: 4px;
+  flex: none;
+  width: 61px;
+  height: 61px;
+  border-radius: 13px;
+  background: #142738;
+}
+.rest-preview span { height: 9px; border-radius: 2px; background: #ffc46b; }
+.rest-preview span:nth-child(3n) { background: #7edbd7; }
+.rest-preview span:nth-child(3n + 1) { background: #f48f87; }
+.rest-preview-bubbles span { height: 12px; border-radius: 50%; background: #a8b7ff; }
+.rest-preview-bubbles span:nth-child(3n + 1) { background: #ffc478; }
+
+.game-shell { display: block; padding: 12px; }
+.game-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 11px; margin-bottom: 11px; }
+.game-stat { white-space: nowrap; font-size: .88rem; color: var(--muted); }
+.game-stat output { margin-left: 2px; color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.game-button { min-height: 44px; padding-inline: 12px; font-size: .88rem; }
+.game-button:last-child { margin-inline-start: auto; }
+#board {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 11px;
+  background: #142738;
+  touch-action: none;
+}
+.game-hint { margin: 11px 0 1px; color: var(--muted); font-size: .88rem; }
+@media (max-height: 450px) and (orientation: landscape) {
+  .rest-hero { padding-bottom: 35px; }
+  .game-shell { display: grid; justify-items: center; }
+  .game-tools { width: 100%; }
+  #board { width: min(100%, calc(51vh * 12 / 7)); }
+}

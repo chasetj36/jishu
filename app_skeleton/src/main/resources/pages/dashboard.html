@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>教师工作台 · 绩枢</title>
+  <link rel="stylesheet" href="/assets/bootstrap.min.css">
+  <link rel="stylesheet" href="/assets/app.css">
+  <script src="/assets/scores-common.js" defer></script>
+  <script src="/assets/dashboard.js" defer></script>
+</head>
+<body class="dashboard teacher-workbench" data-role="teacher">
+  <header class="dashboard-hero">
+    <div class="container dashboard-width d-flex align-items-start justify-content-between gap-3">
+      <div>
+        <h1>你好，%s</h1>
+        <p class="identity-line"><span id="workbench-semester">%s</span> 学期 <span aria-hidden="true">·</span> <span id="workbench-publish-count">正在加载待发布成绩…</span></p>
+      </div>
+      <a class="overview-bell" href="#teacher-todos" aria-label="查看待办">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9m-4.3 13a2 2 0 0 1-3.4 0"/></svg>
+        <span id="workbench-alert-dot" hidden></span>
+      </a>
+    </div>
+  </header>
+  <main id="teacher-workbench" class="container dashboard-width dashboard-body">
+    <p id="page-notice" class="alert alert-warning" role="status" hidden></p>
+    <dl class="card dashboard-metrics overview-metrics" aria-label="任教学期概览">
+      <div><dt>所授课程</dt><dd id="workbench-course-count">—</dd></div>
+      <div><dt>任教班级</dt><dd id="workbench-class-count">—</dd></div>
+      <div><dt>待录入人次</dt><dd id="workbench-input-count">—</dd></div>
+    </dl>
+    <section id="teacher-todos" class="workbench-section" aria-labelledby="teacher-todos-title">
+      <div class="workbench-heading d-flex justify-content-between align-items-center gap-2">
+        <h2 id="teacher-todos-title">待办提醒</h2><span id="workbench-todo-count"></span>
+      </div>
+      <div id="workbench-todo-list" class="workbench-list"></div>
+      <p id="workbench-status" class="card workbench-notice" role="status">正在加载工作台…</p>
+      <button id="workbench-retry" class="btn btn-outline-secondary" type="button" hidden>重新加载</button>
+    </section>
+    <div class="workbench-entry">
+      <a id="dashboard-primary-action" class="btn" href="/teacher/score-entry">成绩录入 <span aria-hidden="true">›</span></a>
+    </div>
+    <section id="teacher-courses" class="workbench-section" aria-labelledby="teacher-courses-title">
+      <div class="workbench-heading d-flex justify-content-between align-items-center gap-2">
+        <h2 id="teacher-courses-title">我的课程班级</h2><span id="workbench-course-caption"></span>
+      </div>
+      <div id="workbench-course-list" class="workbench-list"></div>
+      <p id="workbench-courses-empty" class="card workbench-notice" hidden></p>
+    </section>
+  </main>
+  <nav class="overview-nav workbench-nav" aria-label="教师导航">
+    <div class="container dashboard-width d-flex">
+      <a href="/teacher" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>工作台</a>
+      <a href="#teacher-courses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1 0-4h13"/></svg>课程班级</a>
+      <a href="/teacher/score-entry" data-workbench-entry><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4M8 16l1-5L19 1l4 4-10 10z"/></svg>成绩录入</a>
+      <button id="logout" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5m5 5H9"/></svg>退出登录</button>
+    </div>
+  </nav>
+  <template id="workbench-todo-template">
+    <article class="card workbench-row">
+      <span class="workbench-icon overview-icon overview-mint" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 10h8m-8 4h8m-8 4h5"/></svg></span>
+      <div>
+        <h3></h3>
+        <p></p>
+        <progress aria-label="成绩录入进度" hidden></progress>
+      </div>
+      <a class="btn workbench-todo-action"></a>
+    </article>
+  </template>
+  <template id="workbench-course-template">
+    <a class="card workbench-row workbench-course">
+      <span class="workbench-icon overview-icon overview-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1 0-4h13"/></svg></span>
+      <div><h3></h3><p></p></div>
+      <span class="workbench-course-status"></span>
+    </a>
+  </template>
+  <dialog id="logout-dialog" aria-labelledby="logout-title">
+    <form method="dialog">
+      <h2 id="logout-title">退出登录</h2>
+      <p>退出后需要重新登录。</p>
+      <div class="d-flex justify-content-end gap-2">
+        <button class="btn btn-light" value="cancel" autofocus>取消</button>
+        <button class="btn btn-primary" value="confirm">确认退出</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

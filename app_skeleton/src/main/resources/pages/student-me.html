@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN" class="student-nav-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>我的 · 绩枢</title>
+  <link rel="stylesheet" href="/assets/bootstrap.min.css">
+  <link rel="stylesheet" href="/assets/app.css">
+  <link rel="stylesheet" href="/assets/page-frame.css">
+  <script src="/assets/dashboard.js" defer></script>
+</head>
+<body class="dashboard student-me page-frame-host" data-role="student">
+  <div class="page-frame page-frame--with-nav">
+    <header class="dashboard-hero">
+      <div class="container dashboard-width">
+        <h1>我的</h1>
+      </div>
+    </header>
+    <main class="container dashboard-width dashboard-body d-flex flex-column flex-grow-1">
+      <p id="page-notice" class="alert alert-warning" role="status" hidden></p>
+      <section class="card dashboard-card student-profile" aria-labelledby="student-profile-title">
+        <h2 id="student-profile-title">本人资料</h2>
+        <dl>
+          <div><dt>姓名</dt><dd id="profile-name">%s</dd></div>
+          <div><dt>班级</dt><dd id="profile-class">%s</dd></div>
+          <div><dt>登录账号</dt><dd id="profile-account">%s</dd></div>
+        </dl>
+      </section>
+      <nav class="card student-me-links mb-3" aria-label="学业快捷入口">
+        <a href="/student/statistics">
+          <span class="overview-icon overview-purple">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.2 15.9A10 10 0 1 1 8 2.8M22 12A10 10 0 0 0 12 2v10z"/></svg>
+          </span>
+          <span>成绩统计</span>
+          <span class="student-me-arrow" aria-hidden="true">›</span>
+        </a>
+        <a href="/student/warning">
+          <span class="overview-icon overview-amber">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4m0 4h.01"/></svg>
+          </span>
+          <span>学业预警</span>
+          <span class="student-me-arrow" aria-hidden="true">›</span>
+        </a>
+      </nav>
+      <button id="logout" class="btn btn-outline-danger w-100 mt-auto" type="button">退出登录</button>
+    </main>
+    <!-- student-nav -->
+  </div>
+  <dialog id="logout-dialog" aria-labelledby="logout-title">
+    <form method="dialog">
+      <h2 id="logout-title">退出登录</h2>
+      <p>退出后需要重新登录。</p>
+      <div class="d-flex justify-content-end gap-2">
+        <button class="btn btn-light" value="cancel" autofocus>取消</button>
+        <button class="btn btn-primary" value="confirm">确认退出</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

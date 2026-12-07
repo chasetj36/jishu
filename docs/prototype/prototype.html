@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>绩枢 · 移动端网页原型</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#dfe3ec; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; padding:30px 0; }
+.phone { width:395px; height:832px; margin:0 auto 40px; background:#101318; border-radius:46px; padding:10px; box-shadow:0 18px 50px rgba(15,25,55,.28); position:relative; }
+.phone::before, .phone::after { content:""; position:absolute; left:-2px; width:3px; border-radius:2px; background:#2a2f3a; }
+.phone::before { top:150px; height:26px; }
+.phone::after { top:190px; height:46px; }
+.screen { width:375px; height:812px; background:#F5F7FB; border-radius:36px; overflow:hidden; display:flex; flex-direction:column; position:relative; }
+.statusbar { height:40px; display:flex; align-items:flex-end; justify-content:space-between; padding:0 22px 4px; font-size:13px; font-weight:600; color:#1A2138; flex:none; }
+.statusbar.on-dark { color:#fff; }
+.sb-icons { display:flex; align-items:center; gap:5px; }
+.browserbar { height:46px; background:#F2F3F5; display:flex; align-items:center; gap:8px; padding:0 14px; flex:none; border-bottom:1px solid #e6e8ee; }
+.browserbar.on-dark { background:rgba(255,255,255,.16); border-bottom:1px solid rgba(255,255,255,.14); backdrop-filter:blur(8px); }
+.urlpill { flex:1; height:30px; background:#fff; border-radius:15px; display:flex; align-items:center; gap:6px; padding:0 12px; font-size:11.5px; color:#3c4356; box-shadow:inset 0 0 0 1px #e4e7ee; }
+.browserbar.on-dark .urlpill { background:rgba(255,255,255,.92); }
+.urlpill .u { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bbtn { width:30px; height:30px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; color:#4a5165; box-shadow:inset 0 0 0 1px #e4e7ee; }
+.browserbar.on-dark .bbtn { background:rgba(255,255,255,.22); color:#fff; box-shadow:none; }
+.page { flex:1; display:flex; flex-direction:column; overflow:hidden; position:relative; background:#F5F7FB; }
+.homebar { height:22px; flex:none; display:flex; align-items:center; justify-content:center; background:#fff; }
+.homebar.dark { background:#0f1420; }
+.homebar i { width:120px; height:5px; border-radius:3px; background:#111318; display:block; opacity:.85; }
+.homebar.dark i { background:#fff; opacity:.9; }
+
+/* ---------- 通用组件 ---------- */
+.appbar { height:48px; display:flex; align-items:center; gap:10px; padding:0 16px; flex:none; background:#fff; }
+.appbar .title { font-size:17px; font-weight:600; color:#1A2138; }
+.appbar .sub { font-size:11px; color:#8A93A6; font-weight:400; }
+.iconbtn { width:32px; height:32px; border-radius:10px; background:#F2F4F9; display:flex; align-items:center; justify-content:center; color:#4A5165; }
+.iconbtn.plain { background:transparent; }
+.scroll { flex:1; padding:14px 16px 16px; display:flex; flex-direction:column; gap:12px; }
+#ph7 .scroll, #ph11 .scroll { min-height:0; overflow-y:auto; scrollbar-width:none; }
+#ph7 .scroll > *, #ph11 .scroll > * { flex-shrink:0; }
+.card { background:#fff; border-radius:16px; padding:14px; box-shadow:0 2px 10px rgba(23,43,99,.05); }
+.navbar { height:56px; background:#fff; border-top:1px solid #EDF0F6; display:flex; flex:none; }
+.navbar .ni { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:10px; color:#9AA3B2; }
+.navbar .ni.on { color:#3D6BFF; font-weight:600; }
+.navbar.mint .ni.on { color:#12A594; }
+.badge { font-size:10px; padding:2px 8px; border-radius:8px; font-weight:600; }
+.b-green { background:#E6F7F2; color:#0E9E8C; }
+.b-gray { background:#F0F2F6; color:#8A93A6; }
+.b-amber { background:#FDF3E3; color:#D9911F; }
+.b-red { background:#FDEBEC; color:#E5484D; }
+.b-blue { background:#EBF1FF; color:#3D6BFF; }
+.b-mint { background:#E5F6F3; color:#0E9E8C; }
+.row { display:flex; align-items:center; }
+.grow { flex:1; min-width:0; }
+.ellipsis { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sec-title { font-size:15px; font-weight:600; color:#1A2138; display:flex; align-items:center; justify-content:space-between; }
+.sec-title .more { font-size:11.5px; color:#8A93A6; font-weight:400; }
+.muted { color:#8A93A6; font-size:11.5px; }
+
+/* ---------- P1 登录 ---------- */
+.login-bg { background:linear-gradient(158deg,#3D6BFF 0%,#5B5CF0 46%,#8E5CF0 100%); flex:1; position:relative; overflow:hidden; }
+.login-bg .deco { position:absolute; border-radius:50%; background:rgba(255,255,255,.12); }
+.login-bg .d1 { width:230px; height:230px; top:-70px; right:-60px; }
+.login-bg .d2 { width:150px; height:150px; top:120px; left:-70px; background:rgba(255,255,255,.08); }
+.login-bg .d3 { width:90px; height:90px; bottom:150px; right:-30px; background:rgba(255,255,255,.09); }
+.login-wrap { flex:1; padding:26px 24px 20px; display:flex; flex-direction:column; position:relative; z-index:2; }
+.logo-row { display:flex; flex-direction:column; align-items:center; gap:10px; margin-bottom:22px; }
+.logo-mark { width:62px; height:62px; border-radius:18px; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35); display:flex; align-items:center; justify-content:center; color:#fff; font-size:28px; font-weight:700; backdrop-filter:blur(6px); }
+.logo-name { color:#fff; font-size:21px; font-weight:700; letter-spacing:1px; }
+.logo-sub { color:rgba(255,255,255,.75); font-size:11.5px; margin-top:-6px; }
+.glass { background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28); border-radius:22px; padding:18px 16px; backdrop-filter:blur(10px); box-shadow:0 12px 34px rgba(24,32,90,.22); }
+.seg { display:flex; background:rgba(255,255,255,.16); border-radius:12px; padding:3px; margin-bottom:14px; }
+.seg .sg { flex:1; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:13.5px; color:rgba(255,255,255,.8); font-weight:500; }
+.seg .sg.on { background:#fff; color:#3D6BFF; font-weight:600; box-shadow:0 3px 10px rgba(10,20,60,.18); }
+.linput { height:46px; background:rgba(255,255,255,.92); border-radius:12px; display:flex; align-items:center; gap:9px; padding:0 13px; margin-bottom:11px; }
+.linput .fic { color:#3D6BFF; display:flex; }
+.linput input { border:0; outline:0; background:transparent; font-size:14px; flex:1; color:#1A2138; }
+.linput input::placeholder { color:#A6AEC0; }
+.lrow { display:flex; align-items:center; justify-content:space-between; margin:2px 2px 14px; font-size:11.5px; color:rgba(255,255,255,.85); }
+.check { width:15px; height:15px; border-radius:4px; background:#fff; display:inline-flex; align-items:center; justify-content:center; color:#3D6BFF; vertical-align:-3px; margin-right:5px; }
+.lbtn { height:46px; border-radius:13px; background:#fff; color:#3D6BFF; font-size:15.5px; font-weight:700; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 20px rgba(15,25,80,.25); }
+
+/* ---------- P2 学生首页 ---------- */
+.grad-blue { background:linear-gradient(150deg,#3D6BFF,#5B5CF0); }
+.head { padding:6px 16px 44px; color:#fff; flex:none; }
+.head .hi { font-size:19px; font-weight:700; }
+.head .cls { font-size:11.5px; opacity:.82; margin-top:3px; }
+.bell { width:34px; height:34px; border-radius:12px; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; color:#fff; position:relative; }
+.bell i { position:absolute; top:8px; right:8px; width:7px; height:7px; border-radius:50%; background:#FFB020; border:1.5px solid #3D6BFF; }
+.stat-card { margin:-30px 16px 0; background:#fff; border-radius:18px; padding:15px 6px; display:flex; box-shadow:0 10px 26px rgba(23,43,99,.12); position:relative; z-index:3; flex:none; }
+.stat-card .sc { flex:1; text-align:center; position:relative; }
+.stat-card .sc + .sc::before { content:""; position:absolute; left:0; top:8px; bottom:8px; width:1px; background:#EEF1F6; }
+.stat-card .v { font-size:21px; font-weight:700; color:#1A2138; font-variant-numeric:tabular-nums; }
+.stat-card .v small { font-size:11px; font-weight:600; color:#8A93A6; }
+.stat-card .k { font-size:10.5px; color:#8A93A6; margin-top:3px; }
+.trend { display:inline-flex; align-items:center; gap:2px; font-size:9.5px; color:#0E9E8C; background:#E6F7F2; border-radius:6px; padding:1px 5px; margin-left:4px; vertical-align:2px; font-weight:600; }
+.grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.gitem { background:#fff; border-radius:14px; padding:12px 4px 10px; display:flex; flex-direction:column; align-items:center; gap:7px; font-size:11.5px; color:#3C4356; font-weight:500; box-shadow:0 2px 8px rgba(23,43,99,.04); }
+.gico { width:40px; height:40px; border-radius:13px; display:flex; align-items:center; justify-content:center; }
+.tl { display:flex; flex-direction:column; }
+.tli { display:flex; gap:11px; position:relative; padding-bottom:14px; }
+.tli:last-child { padding-bottom:2px; }
+.tli::before { content:""; position:absolute; left:17px; top:26px; bottom:0; width:2px; background:#E8ECF4; }
+.tli:last-child::before { display:none; }
+.tldot { width:36px; height:36px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex:none; }
+.warn-card { background:linear-gradient(135deg,#FFF7E8,#FFEFD6); border:1px solid #FBE3B8; border-radius:16px; padding:12px 14px; display:flex; gap:10px; align-items:center; }
+
+/* ---------- P4 成绩详情 ---------- */
+.hero { background:linear-gradient(150deg,#3D6BFF,#5B5CF0); padding:4px 16px 46px; color:#fff; flex:none; }
+.hero .cn { font-size:17px; font-weight:700; }
+.hero .cm { font-size:11px; opacity:.8; margin-top:3px; }
+.detail-card { margin:-32px 16px 0; background:#fff; border-radius:18px; padding:16px; box-shadow:0 10px 26px rgba(23,43,99,.1); position:relative; z-index:3; flex:none; }
+.ring-wrap { display:flex; align-items:center; gap:16px; }
+.ring-info { flex:1; }
+.kv { display:flex; justify-content:space-between; font-size:12px; padding:7px 0; border-bottom:1px dashed #EEF1F6; }
+.kv:last-child { border-bottom:0; }
+.kv .k { color:#8A93A6; }
+.kv .v { color:#1A2138; font-weight:600; }
+.cmp-bar { height:9px; border-radius:5px; background:#F0F2F6; position:relative; overflow:hidden; }
+.cmp-bar i { position:absolute; left:0; top:0; bottom:0; border-radius:5px; }
+.cmp-avg { position:absolute; top:-3px; bottom:-3px; width:2px; background:#1A2138; }
+
+/* ---------- P5 统计图表 ---------- */
+.tabs { display:flex; gap:8px; }
+.tab { padding:6px 14px; border-radius:16px; font-size:12.5px; background:#fff; color:#6B7280; font-weight:500; box-shadow:0 1px 5px rgba(23,43,99,.05); }
+.tab.on { background:#3D6BFF; color:#fff; font-weight:600; }
+.legend { display:flex; gap:14px; font-size:10.5px; color:#8A93A6; }
+.legend i { width:14px; height:3px; border-radius:2px; display:inline-block; vertical-align:3px; margin-right:5px; }
+
+/* ---------- P7 教师端 ---------- */
+.grad-mint { background:linear-gradient(150deg,#12A594,#1BB59B); }
+.navbar.mint .ni.on { color:#12A594; }
+.tstat { display:flex; background:#fff; border-radius:16px; padding:13px 4px; box-shadow:0 8px 22px rgba(6,60,52,.08); }
+.tstat .ts { flex:1; text-align:center; }
+.tstat .ts + .ts { border-left:1px solid #EEF1F6; }
+.tstat .v { font-size:20px; font-weight:700; color:#0E9E8C; }
+.tstat .k { font-size:10.5px; color:#8A93A6; margin-top:2px; }
+.todo { display:flex; align-items:center; gap:11px; background:#fff; border-radius:14px; padding:12px; box-shadow:0 2px 8px rgba(6,60,52,.05); }
+.pbar { height:7px; border-radius:4px; background:#EDF0F4; overflow:hidden; }
+.pbar i { display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,#12A594,#2BC4A9); }
+.goto { font-size:11px; color:#0E9E8C; font-weight:600; background:#E5F6F3; padding:5px 10px; border-radius:9px; flex:none; }
+
+/* ---------- P9 学生名单 ---------- */
+.search { height:38px; background:#fff; border-radius:12px; display:flex; align-items:center; gap:8px; padding:0 12px; font-size:13px; color:#A6AEC0; box-shadow:0 2px 8px rgba(23,43,99,.05); }
+.chips { display:flex; gap:8px; }
+.chip { padding:5px 12px; border-radius:14px; font-size:11.5px; background:#fff; color:#6B7280; box-shadow:0 1px 4px rgba(23,43,99,.05); }
+.chip.on { background:#12A594; color:#fff; font-weight:600; }
+.stu { display:flex; align-items:center; gap:11px; background:#fff; border-radius:14px; padding:10px 12px; box-shadow:0 2px 8px rgba(6,60,52,.04); }
+.ava { width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; color:#fff; flex:none; }
+.fab { position:absolute; right:16px; bottom:74px; height:44px; border-radius:22px; background:linear-gradient(135deg,#12A594,#19BFA6); color:#fff; font-size:13px; font-weight:600; display:flex; align-items:center; gap:7px; padding:0 17px; box-shadow:0 10px 22px rgba(18,165,148,.4); }
+
+/* ---------- P10 成绩录入 ---------- */
+.score-box { background:#fff; border-radius:18px; padding:18px; display:flex; flex-direction:column; align-items:center; gap:4px; box-shadow:0 2px 10px rgba(6,60,52,.05); }
+.score-num { font-size:56px; font-weight:800; color:#0E9E8C; line-height:1.1; font-variant-numeric:tabular-nums; display:flex; align-items:baseline; gap:6px; }
+.score-num small { font-size:16px; color:#8A93A6; font-weight:600; }
+.keypad { background:#E3E7EE; padding:8px 6px 10px; display:grid; grid-template-columns:repeat(3,1fr); gap:7px; flex:none; }
+.key { height:48px; background:#fff; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:21px; font-weight:600; color:#1A2138; box-shadow:0 1px 2px rgba(20,30,60,.12); }
+.key.fn { background:#D3D9E3; font-size:15px; color:#3C4356; }
+.key.ok { background:#12A594; color:#fff; }
+
+
+/* ---------- V1.3 学生端与教师退出入口 ---------- */
+.v13-head { flex:none; padding:16px 18px 39px; color:#fff; background:linear-gradient(150deg,#315cde,#5450db); }
+.v13-head h1 { font-size:24px; line-height:1.25; }
+.v13-head p { margin-top:4px; font-size:12px; color:#f1f1ff; }
+.v13-head a { display:inline-block; color:#fff; font-size:12px; margin-bottom:8px; }
+.v13-scroll { position:relative; margin-top:-25px; min-height:0; overflow-y:auto; scrollbar-width:none; }
+.v13-scroll > * { flex-shrink:0; }
+.v13-nav { gap:4px; padding:0 12px; }
+.v13-nav .ni { color:#53617a; text-decoration:none; border-radius:11px; font-size:11px; }
+.v13-nav .ni[aria-current="page"] { background:#ebf1ff; color:#315cde; font-weight:700; }
+.v13-link { text-decoration:none; color:inherit; }
+.v13-profile { margin-top:7px; }
+.v13-profile div { display:grid; grid-template-columns:76px 1fr; padding:9px 0; border-bottom:1px solid #edf0f6; font-size:13px; }
+.v13-profile div:last-child { border-bottom:0; padding-bottom:0; }
+.v13-profile dt { color:#59667d; }
+.v13-profile dd { font-weight:650; overflow-wrap:anywhere; }
+.v13-link-card { padding:0 14px; }
+.v13-link-row { display:flex; min-height:58px; align-items:center; gap:12px; text-decoration:none; color:#1a2138; font-size:14px; font-weight:650; }
+.v13-link-row + .v13-link-row { border-top:1px solid #edf0f6; }
+.v13-link-row .gico { margin:0; width:36px; height:36px; }
+.v13-arrow { margin-left:auto; color:#315cde; font-size:20px; }
+.v13-logout { margin-top:auto; min-height:42px; border:1px solid #d83f50; border-radius:8px; color:#c82438; background:transparent; font-size:14px; }
+.v13-field { display:grid; gap:4px; font-size:12px; color:#37435b; }
+.v13-value { background:white; border:1px solid #d9dfea; border-radius:7px; padding:7px 9px; font-size:13px; }
+.v13-score-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+.v13-progress { flex:none; width:92px; aspect-ratio:1; border-radius:50%; display:grid; place-items:center; background:conic-gradient(#315cde var(--progress), #e0e8f8 0); }
+.v13-progress > span { display:grid; place-items:center; width:77%; height:77%; border-radius:50%; background:white; color:#315cde; font-size:20px; font-weight:700; }
+.v13-game { flex:none; width:53px; height:53px; border-radius:12px; background:#142637; display:grid; place-items:center; color:#aebdff; }
+.v13-game svg { width:30px; height:30px; }
+#ph2 .scroll { min-height:0; overflow-y:auto; scrollbar-width:none; }
+#ph2 .scroll > * { flex-shrink:0; }
+#ph7 .navbar .ni { font-weight:550; }
+#prototype-logout { width:min(310px,90vw); margin:auto; padding:18px; border:0; border-radius:14px; color:#1a2138; }
+#prototype-logout::backdrop { background:#18213c70; }
+#prototype-logout p { margin:8px 0 14px; color:#59667d; font-size:13px; }
+#prototype-logout button, #prototype-logout a { display:inline-block; border:0; border-radius:8px; padding:8px 12px; color:#18213c; background:#edf0f6; text-decoration:none; font-size:13px; }
+#prototype-logout a { background:#315cde; color:white; }
+</style>
+</head>
+<body>
+
+<!-- ============ 图标模板（SVG symbol） ============ -->
+<svg width="0" height="0" style="display:none">
+  <symbol id="i-game" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11a4 4 0 0 1 3.9 3.2l1 4.8a2.4 2.4 0 0 1-3.9 2.2L16 16H8l-2.5 2.2A2.4 2.4 0 0 1 1.6 16l1-4.8A4 4 0 0 1 6.5 8ZM7 10.5v4m-2-2h4m6 0h.01m3.5 0h.01"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="15"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+</svg>
+
+<!-- ================= P1 登录页面 ================= -->
+<div class="phone" id="ph1">
+  <div class="screen">
+    <div class="statusbar"><span>9:41</span><span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4A9.5 9.5 0 0 1 14.5 4"/><path d="M4 6.6A6 6 0 0 1 12 6.6"/><path d="M6.6 9.2a2.6 2.6 0 0 1 2.8 0"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
+    </span></div>
+    <div class="browserbar on-dark">
+      <div class="urlpill"><svg width="10" height="12" viewBox="0 0 24 24" fill="none" stroke="#0E9E8C" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="u">prototype.html#ph1</span></div>
+      <div class="bbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+    </div>
+    <div class="page">
+      <div class="login-bg">
+        <div class="deco d1"></div><div class="deco d2"></div><div class="deco d3"></div>
+        <div class="login-wrap">
+          <div class="logo-row">
+            <div class="logo-mark">绩</div>
+            <div class="logo-name">绩枢</div>
+            <div class="logo-sub">移动端成绩管理 · 学生 / 教师双端</div>
+          </div>
+          <div class="glass">
+            <div class="seg">
+              <div class="sg on">学生</div>
+              <div class="sg">教师</div>
+            </div>
+            <div class="linput">
+              <span class="fic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              <input type="text" placeholder="输入学号或工号" aria-label="账号" readonly>
+            </div>
+            <div class="linput">
+              <span class="fic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+              <input type="password" placeholder="输入密码" aria-label="密码" readonly>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A6AEC0" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <div class="lrow">
+              <span><span class="check" aria-hidden="true"></span>记住账号</span>
+            </div>
+            <div class="lbtn">登 录</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="homebar dark"><i></i></div>
+  </div>
+</div>
+
+<!-- ================= P2 学生首页 ================= -->
+<div class="phone" id="ph2">
+  <div class="screen">
+    <div class="statusbar"><span>9:41</span><span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4A9.5 9.5 0 0 1 14.5 4"/><path d="M4 6.6A6 6 0 0 1 12 6.6"/><path d="M6.6 9.2a2.6 2.6 0 0 1 2.8 0"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
+    </span></div>
+    <div class="browserbar">
+      <div class="urlpill"><svg width="10" height="12" viewBox="0 0 24 24" fill="none" stroke="#0E9E8C" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="u">prototype.html#ph2</span></div>
+      <div class="bbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+    </div>
+    <div class="page">
+      <header class="v13-head"><h1>你好，演示学生甲</h1><p>演示一班 · 2026-01 学期</p></header>
+      <div class="stat-card">
+        <div class="sc"><div class="v">3</div><div class="k">在修课程</div></div>
+        <div class="sc"><div class="v">73.67</div><div class="k">加权平均分</div></div>
+        <div class="sc"><div class="v">2.00</div><div class="k">平均学分绩点</div></div>
+      </div>
+      <div class="scroll">
+        <div class="grid4"><a class="gitem v13-link" href="#ph4"><span class="gico" style="background:#EBF1FF;color:#315CDE"><svg width="18" height="18" aria-hidden="true"><use href="#i-chart"/></svg></span>成绩查询</a>
+<a class="gitem v13-link" href="#ph5"><span class="gico" style="background:#F0EBFF;color:#6950D3"><svg width="18" height="18" aria-hidden="true"><use href="#i-chart"/></svg></span>成绩统计</a>
+<a class="gitem v13-link" href="#ph6"><span class="gico" style="background:#FDF3E3;color:#95610E"><svg width="18" height="18" aria-hidden="true"><use href="#i-alert"/></svg></span>学业预警</a>
+<a class="gitem v13-link" href="#ph-rest"><span class="gico" style="background:#E6F7F2;color:#087F72"><svg width="18" height="18" aria-hidden="true"><use href="#i-game"/></svg></span>学习休息</a></div>
+        <section class="card"><h2 class="sec-title">最新成绩 <a class="more v13-link" href="#ph4">查看全部 ›</a></h2>
+          <div class="tl" style="margin-top:8px"><a class="tli v13-link" href="#ph4" style="color:#1A2138">
+      <span class="tldot" style="background:#EBF1FF;color:#315CDE">线代</span>
+      <span class="grow"><span class="row"><strong class="grow">线性代数</strong><b style="color:#315CDE">86</b></span>
+      <span class="muted">演示教师甲 · 5 学分</span></span><span class="badge b-green">良好</span>
+    </a><a class="tli v13-link" href="#ph4" style="color:#1A2138">
+      <span class="tldot" style="background:#EBF1FF;color:#315CDE">物理</span>
+      <span class="grow"><span class="row"><strong class="grow">大学物理</strong><b style="color:#315CDE">58.25</b></span>
+      <span class="muted">演示教师甲 · 4 学分</span></span><span class="badge b-red">不及格</span>
+    </a></div>
+        </section>
+        <a class="warn-card v13-link" href="#ph6"><svg width="20" height="20" aria-hidden="true"><use href="#i-alert"/></svg><span class="grow"><strong>学业提醒</strong><span class="muted" style="display:block">本学期有 1 门高风险课程 · 学分进度 40%</span></span><span>›</span></a>
+      </div>
+      <nav class="navbar v13-nav" aria-label="学生导航">
+        <a class="ni" href="#ph2" aria-current="page"><svg width="20" height="20" aria-hidden="true"><use href="#i-home"/></svg>首页</a>
+        <a class="ni" href="#ph4"><svg width="20" height="20" aria-hidden="true"><use href="#i-chart"/></svg>成绩</a>
+        <a class="ni" href="#ph-rest"><svg width="20" height="20" aria-hidden="true"><use href="#i-game"/></svg>学习休息</a>
+        <a class="ni" href="#ph12"><svg width="20" height="20" aria-hidden="true"><use href="#i-user"/></svg>我的</a>
+      </nav>
+    </div>
+    <div class="homebar"><i></i></div>
+  </div>
+</div>
+
+<!-- ================= P3 课程列表 ================= -->
+<div class="phone" id="ph3">
+  <div class="screen">
+    <div class="statusbar"><span>9:41</span><span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4A9.5 9.5 0 0 1 14.5 4"/><path d="M4 6.6A6 6 0 0 1 12 6.6"/><path d="M6.6 9.2a2.6 2.6 0 0 1 2.8 0"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
+    </span></div>
+    <div class="browserbar">
+      <div class="urlpill"><svg width="10" height="12" viewBox="0 0 24 24" fill="none" stroke="#0E9E8C" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="u">prototype.html#ph3</span></div>
+      <div class="bbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+    </div>
+    <div class="page">
+      <div class="appbar">
+        <div class="title grow">课程列表</div>
+        <div class="row" style="gap:6px;background:#F2F4F9;border-radius:10px;padding:6px 10px;font-size:11.5px;color:#3C4356;font-weight:500">2025-2026-1
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+      <div style="padding:2px 16px 0;flex:none">
+        <div class="tabs">
+          <div class="tab on">2025-2026 第1学期</div>
+          <div class="tab">2024-2025 第2学期</div>
+          <div class="tab">更早</div>
+        </div>
+      </div>
+      <div class="scroll">
+        <div class="card" style="padding:13px 14px">
+          <div class="row">
+            <div class="gico" style="background:#EBF1FF;color:#3D6BFF;width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+            <div class="grow" style="margin-left:11px">
+              <div class="row"><span class="grow" style="font-size:14.5px;font-weight:600;color:#1A2138">高等数学（二）</span><span class="badge b-green">已出成绩</span></div>
+              <div class="muted" style="margin-top:3px">演示教师乙 · 学分 4.5 · 必修</div>
+            </div>
+            <div style="text-align:right;margin-left:8px"><div style="font-size:19px;font-weight:700;color:#3D6BFF">87</div><div class="muted">等级 良</div></div>
+          </div>
+        </div>
+        <div class="card" style="padding:13px 14px">
+          <div class="row">
+            <div style="width:42px;height:42px;border-radius:13px;background:#E6F7F2;color:#0E9E8C;display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M12 3v18"/><circle cx="12" cy="12" r="9"/></svg></div>
+            <div class="grow" style="margin-left:11px">
+              <div class="row"><span class="grow" style="font-size:14.5px;font-weight:600;color:#1A2138">大学英语（三）</span><span class="badge b-green">已出成绩</span></div>
+              <div class="muted" style="margin-top:3px">演示教师丙 · 学分 3.0 · 必修</div>
+            </div>
+            <div style="text-align:right;margin-left:8px"><div style="font-size:19px;font-weight:700;color:#3D6BFF">91</div><div class="muted">等级 优</div></div>
+          </div>
+        </div>
+        <div class="card" style="padding:13px 14px">
+          <div class="row">
+            <div style="width:42px;height:42px;border-radius:13px;background:#F0EBFF;color:#7A5CF0;display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+            <div class="grow" style="margin-left:11px">
+              <div class="row"><span class="grow" style="font-size:14.5px;font-weight:600;color:#1A2138">数据结构与算法</span><span class="badge b-green">已出成绩</span></div>
+              <div class="muted" style="margin-top:3px">演示教师丁 · 学分 4.0 · 必修</div>
+            </div>
+            <div style="text-align:right;margin-left:8px"><div style="font-size:19px;font-weight:700;color:#3D6BFF">84</div><div class="muted">等级 良</div></div>
+          </div>
+        </div>
+        <div class="card" style="padding:13px 14px">
+          <div class="row">
+            <div style="width:42px;height:42px;border-radius:13px;background:#FFF1E8;color:#F07A2E;display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z"/></svg></div>
+            <div class="grow" style="margin-left:11px">
+              <div class="row"><span class="grow" style="font-size:14.5px;font-weight:600;color:#1A2138">计算机网络</span><span class="badge b-gray">未出成绩</span></div>
+              <div class="muted" style="margin-top:3px">演示教师己 · 学分 3.5 · 必修</div>
+            </div>
+            <div style="text-align:right;margin-left:8px"><div style="font-size:19px;font-weight:700;color:#C4CAD6">--</div><div class="muted">待录入</div></div>
+          </div>
+        </div>
+        <div class="card" style="padding:13px 14px">
+          <div class="row">
+            <div style="width:42px;height:42px;border-radius:13px;background:#FDF3E3;color:#D9911F;display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h20M12 2v20"/><path d="M12 2a5 5 0 0 1 5 5v10a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5z"/></svg></div>
+            <div class="grow" style="margin-left:11px">
+              <div class="row"><span class="grow" style="font-size:14.5px;font-weight:600;color:#1A2138">马克思主义基本原理</span><span class="badge b-gray">未出成绩</span></div>
+              <div class="muted" style="margin-top:3px">演示教师戊 · 学分 3.0 · 必修</div>
+            </div>
+            <div style="text-align:right;margin-left:8px"><div style="font-size:19px;font-weight:700;color:#C4CAD6">--</div><div class="muted">待录入</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="navbar">
+        <div class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>首页</div>
+        <div class="ni on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>课程</div>
+        <div class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="15"/></svg>成绩</div>
+        <div class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>我的</div>
+      </div>
+    </div>
+    <div class="homebar"><i></i></div>
+  </div>
+</div>
+
+<!-- ================= P4 成绩查询与详情 ================= -->
+<div class="phone" id="ph4">
+  <div class="screen">
+    <div class="statusbar"><span>9:41</span><span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4A9.5 9.5 0 0 1 14.5 4"/><path d="M4 6.6A6 6 0 0 1 12 6.6"/><path d="M6.6 9.2a2.6 2.6 0 0 1 2.8 0"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
+    </span></div>
+    <div class="browserbar">
+      <div class="urlpill"><svg width="10" height="12" viewBox="0 0 24 24" fill="none" stroke="#0E9E8C" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="u">prototype.html#ph4</span></div>
+      <div class="bbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+    </div>
+    <div class="page">
+      <header class="v13-head"><h1>成绩查询</h1></header>
+      <div class="scroll v13-scroll">
+        <section class="card">
+          <div class="v13-field">学期 <span class="v13-value">2025-02</span></div>
+          <div class="v13-score-grid">
+            <div class="v13-field">排序字段 <span class="v13-value">学分</span></div>
+            <div class="v13-field">顺序 <span class="v13-value">由低到高</span></div>
+          </div>
+          <div class="v13-value" style="margin-top:8px;text-align:center;color:#315cde">刷新</div>
+        </section>
+        <section class="card"><h2 class="sec-title">课程成绩</h2>
+          <a class="v13-link row" href="#prototype-score-detail" style="margin-top:8px"><span class="grow"><strong>大学英语</strong><span class="muted" style="display:block">2025-02 · 演示教师甲 · 3 学分</span></span><b style="color:#315cde">81.25 分</b></a>
+        </section>
+        <section class="card" id="prototype-score-detail"><h2 class="sec-title">大学英语</h2><p class="muted" style="margin:4px 0 9px">2025-02</p>
+          <div class="row" style="gap:16px"><div class="v13-progress" style="--progress:81.25%"><span>81.25</span></div>
+            <dl class="v13-profile grow"><div><dt>等级</dt><dd>良好</dd></div><div><dt>绩点</dt><dd>3.13</dd></div><div><dt>班级均分</dt><dd>81.25</dd></div></dl>
+          </div>
+        </section>
+      </div>
+      <nav class="navbar v13-nav" aria-label="学生导航">
+        <a class="ni" href="#ph2"><svg width="20" height="20" aria-hidden="true"><use href="#i-home"/></svg>首页</a>
+        <a class="ni" href="#ph4" aria-current="page"><svg width="20" height="20" aria-hidden="true"><use href="#i-chart"/></svg>成绩</a>
+        <a class="ni" href="#ph-rest"><svg width="20" height="20" aria-hidden="true"><use href="#i-game"/></svg>学习休息</a>
+        <a class="ni" href="#ph12"><svg width="20" height="20" aria-hidden="true"><use href="#i-user"/></svg>我的</a>
+      </nav>
+    </div>
+    <div class="homebar"><i></i></div>
+  </div>
+</div>
+
+<!-- ================= P5 成绩统计图表 ================= -->
+<div class="phone" id="ph5">
+  <div class="screen">
+    <div class="statusbar"><span>9:41</span><span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4A9.5 9.5 0 0 1 14.5 4"/><path d="M4 6.6A6 6 0 0 1 12 6.6"/><path d="M6.6 9.2a2.6 2.6 0 0 1 2.8 0"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
+    </span></div>
+    <div class="browserbar">
+      <div class="urlpill"><svg width="10" height="12" viewBox="0 0 24 24" fill="none" stroke="#0E9E8C" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="u">prototype.html#ph5</span></div>
+      <div class="bbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+    </div>
+    <div class="page">
+      <header class="v13-head"><a href="#ph2">‹ 返回学生首页</a><h1>成绩统计</h1><p>仅统计已发布的课程成绩</p></header>
+      <div class="scroll v13-scroll">
+        <section class="card"><h2 class="sec-title">GPA 变化趋势 <b style="color:#315cde">2.00</b></h2>
+          <p class="muted" style="margin:4px 0">历年学期 · 满分 4.00</p>
+          <svg width="100%" viewBox="0 0 300 158" role="img" aria-label="2025-02 为 3.13，2026-01 为 2.00">
+            <path d="M30 20H285M30 47H285M30 74H285M30 101H285M30 128H285" stroke="#e2e9f8" stroke-dasharray="3 3"/>
+            <path d="M71 44 240 74V128H71Z" fill="#ebf1ff"/><path d="M71 44 240 74" fill="none" stroke="#315cde" stroke-width="3"/>
+            <circle cx="71" cy="44" r="4" fill="#315cde"/><circle cx="240" cy="74" r="4" fill="#315cde"/>
+            <g font-size="11" text-anchor="middle" fill="#315cde"><text x="71" y="35">3.13</text><text x="240" y="65">2.00</text></g>
+            <g font-size="11" text-anchor="middle" fill="#59667d"><text x="71" y="145">2025-02</text><text x="240" y="145">2026-01</text></g>
+          </svg>
+        </section>
+        <section class="card"><h2 class="sec-title">分数段分布 <b style="color:#315cde">2 门</b></h2>
+          <p class="muted" style="margin:4px 0">当前学期 2026-01</p>
+          <svg width="100%" viewBox="0 0 300 152" role="img" aria-label="80–89 和 0–59 分段各一门">
+            <path d="M24 34H290M24 120H290" stroke="#e2e9f8" stroke-dasharray="3 3"/>
+            <rect x="88" y="34" width="28" height="86" rx="5" fill="#315cde"/><rect x="250" y="34" width="28" height="86" rx="5" fill="#315cde"/>
+            <g font-size="11" text-anchor="middle" fill="#315cde"><text x="48" y="113">0</text><text x="102" y="26">1</text><text x="156" y="113">0</text><text x="210" y="113">0</text><text x="264" y="26">1</text></g>
+            <g font-size="11" text-anchor="middle" fill="#59667d"><text x="48" y="137">90–100</text><text x="102" y="137">80–89</text><text x="156" y="137">70–79</text><text x="210" y="137">60–69</text><text x="264" y="137">0–59</text></g>
+          </svg>
+        </section>
+      </div>
+    </div>
+    <div class="homebar"><i></i></div>
+  </div>
+</div>
+
+<!-- ================= P6 学业预警 ================= -->
+<div class="phone" id="ph6">
+  <div class="screen">
+    <div class="statusbar"><span>9:41</span><span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4A9.5 9.5 0 0 1 14.5 4"/><path d="M4 6.6A6 6 0 0 1 12 6.6"/><path d="M6.6 9.2a2.6 2.6 0 0 1 2.8 0"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
+    </span></div>
+    <div class="browserbar">
+      <div class="urlpill"><svg width="10" height="12" viewBox="0 0 24 24" fill="none" stroke="#0E9E8C" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="u">prototype.html#ph6</span></div>
+      <div class="bbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+    </div>
+    <div class="page">
+      <header class="v13-head"><a href="#ph2">‹ 返回学生首页</a><h1>学业预警</h1><p>按已发布成绩核算风险与累计学分</p></header>
+      <div class="scroll v13-scroll">
+        <div class="card row"><b class="grow">查询学期</b><span class="v13-value">2026-01</span></div>
+        <section class="card">
+          <h2 class="sec-title">学分进度</h2><p class="muted" style="margin:4px 0 10px">截至 2026-01 学期</p>
+          <div class="row" style="gap:16px"><div class="v13-progress" style="--progress:40%"><span>40%</span></div>
+            <dl class="v13-profile grow"><div><dt>已获学分</dt><dd>8</dd></div><div><dt>应修学分</dt><dd>20</dd></div></dl>
+          </div>
+        </section>
+        <section class="card"><h2 class="sec-title">风险科目 <span class="muted">共 1 门</span></h2>
+          <div class="row" style="background:#fff2f3;border:1px solid #ffd0d4;border-radius:9px;padding:11px;margin-top:10px">
+            <span class="grow"><strong>大学物理</strong> <span class="badge b-red">高风险</span><span class="muted" style="display:block;margin-top:4px">2026-01 学期 · 低于及格线</span></span>
+            <b style="color:#bf2136">58.25 分</b>
+          </div>
+        </section>
+        <section class="card"><h2 class="sec-title">提升建议</h2><p class="muted" style="margin-top:7px">大学物理低于及格线，优先梳理薄弱知识点。</p></section>
+      </div>
+    </div>
+    <div class="homebar"><i></i></div>
+  </div>
+</div>
+
+<!-- ================= P7 教师首页工作台 ================= -->
+<div class="phone" id="ph7">
+  <div class="screen">
+    <div class="statusbar"><span>9:41</span><span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4A9.5 9.5 0 0 1 14.5 4"/><path d="M4 6.6A6 6 0 0 1 12 6.6"/><path d="M6.6 9.2a2.6 2.6 0 0 1 2.8 0"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
+    </span></div>
+    <div class="browserbar">
+      <div class="urlpill"><svg width="10" height="12" viewBox="0 0 24 24" fill="none" stroke="#0E9E8C" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="u">prototype.html#ph7</span></div>
+      <div class="bbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+    </div>
+    <div class="page">
+      <div class="head grad-mint">
+        <div class="row">
+          <div class="grow">
+            <div class="hi">演示教师甲，下午好</div>
+            <div class="cls">计算机学院 · 有 3 条成绩待发布</div>
+          </div>
+          <div class="bell"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><i></i></div>
+        </div>
+      </div>
+      <div style="margin:-26px 16px 0;position:relative;z-index:3;flex:none">
+        <div class="tstat">
+          <div class="ts"><div class="v">3</div><div class="k">所授课程</div></div>
+          <div class="ts"><div class="v">5</div><div class="k">任教班级</div></div>
+          <div class="ts"><div class="v">8</div><div class="k">待录入成绩</div></div>
+        </div>
+      </div>
+      <div class="scroll" style="gap:12px">
+        <div class="sec-title">待办提醒 <span class="more">共 2 项</span></div>
+        <div class="todo">
+          <div style="width:38px;height:38px;border-radius:12px;background:#E5F6F3;color:#0E9E8C;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></div>
+          <div class="grow">
+            <div style="font-size:13.5px;font-weight:600;color:#1A2138">计算机网络 · 演示一班</div>
+            <div class="muted" style="margin:3px 0 6px">还有 8 人未录入成绩（34/42）</div>
+            <div class="pbar"><i style="width:81%"></i></div>
+          </div>
+          <span class="goto">去录入</span>
+        </div>
+        <div class="todo">
+          <div style="width:38px;height:38px;border-radius:12px;background:#FDF3E3;color:#D9911F;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+          <div class="grow">
+            <div style="font-size:13.5px;font-weight:600;color:#1A2138">待发布成绩</div>
+            <div class="muted" style="margin-top:3px">数据结构与算法 · 3 条成绩待发布</div>
+          </div>
+          <span class="goto">查看录入</span>
+        </div>
+        <div class="grid4">
+          <div class="gitem"><div class="gico" style="background:#E5F6F3;color:#0E9E8C"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>课程班级</div>
+          <div class="gitem"><div class="gico" style="background:#EBF1FF;color:#3D6BFF"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>学生名单</div>
+          <div class="gitem"><div class="gico" style="background:#F0EBFF;color:#7A5CF0"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>成绩录入</div>
+          <div class="gitem"><div class="gico" style="background:#FFF1E8;color:#F07A2E"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="15"/></svg></div>统计报表</div>
+        </div>
+        <div class="sec-title" id="prototype-teacher-courses">我的课程班级 <span class="more">全部 ›</span></div>
+        <div class="card" style="padding:13px 14px">
+          <div class="row">
+            <div style="width:40px;height:40px;border-radius:12px;background:#E5F6F3;color:#0E9E8C;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z"/></svg></div>
+            <div class="grow" style="margin-left:11px">
+              <div style="font-size:14px;font-weight:600;color:#1A2138">计算机网络</div>
+              <div class="muted" style="margin-top:3px">演示一班 / 演示二班 · 82 人 · 周三 3-4 节</div>
+            </div>
+            <span class="badge b-amber">8 人未录</span>
+          </div>
+        </div>
+        <div class="card" style="padding:13px 14px">
+          <div class="row">
+            <div style="width:40px;height:40px;border-radius:12px;background:#EBF1FF;color:#3D6BFF;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+            <div class="grow" style="margin-left:11px">
+              <div style="font-size:14px;font-weight:600;color:#1A2138">高等数学（二）</div>
+              <div class="muted" style="margin-top:3px">演示三班 · 41 人 · 周一 1-2 节</div>
+            </div>
+            <span class="badge b-green">已录完</span>
+          </div>
+        </div>
+        <div class="card" style="padding:13px 14px">
+          <div class="row">
+            <div style="width:40px;height:40px;border-radius:12px;background:#F0EBFF;color:#7A5CF0;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+            <div class="grow" style="margin-left:11px">
+              <div style="font-size:14px;font-weight:600;color:#1A2138">数据结构与算法</div>
+              <div class="muted" style="margin-top:3px">演示四班 · 39 人 · 周五 5-6 节</div>
+            </div>
+            <span class="badge b-amber">3 条待发布</span>
+          </div>
+        </div>
+      </div>
+      <nav class="navbar mint" aria-label="教师导航">
+        <a class="ni on v13-link" href="#ph7" aria-current="page"><svg width="20" height="20" aria-hidden="true"><use href="#i-home"/></svg>工作台</a>
+        <a class="ni v13-link" href="#prototype-teacher-courses"><svg width="20" height="20" aria-hidden="true"><use href="#i-book"/></svg>课程班级</a>
+        <a class="ni v13-link" href="#ph10"><svg width="20" height="20" aria-hidden="true"><use href="#i-edit"/></svg>成绩录入</a>
+        <a class="ni v13-link" href="#ph1"><svg width="20" height="20" aria-hidden="true"><use href="#i-logout"/></svg>退出登录</a>
+      </nav>
+    </div>
+    <div class="homebar"><i></i></div>
+  </div>
+</div>
+
+<!-- ================= P8 课程与班级管理 ================= -->
+<div class="phone" id="ph8">
+  <div class="screen">
+    <div class="statusbar"><span>9:41</span><span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4A9.5 9.5 0 0 1 14.5 4"/><path d="M4 6.6A6 6 0 0 1 12 6.6"/><path d="M6.6 9.2a2.6 2.6 0 0 1 2.8 0"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
+    </span></div>
+    <div class="browserbar">
+      <div class="urlpill"><svg width="10" height="12" viewBox="0 0 24 24" fill="none" stroke="#0E9E8C" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="u">prototype.html#ph8</span></div>
+      <div class="bbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+    </div>
+    <div class="page">
+      <div class="appbar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A2138" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <div class="title grow">课程与班级管理</div>
+        <span class="muted">2025-2026-1</span>
+      </div>
+      <div style="padding:2px 16px 0;flex:none">
+        <div class="tabs">
+          <div class="tab on" style="background:#12A594;color:#fff">计算机网络</div>
+          <div class="tab">高等数学（二）</div>
+          <div class="tab">数据结构</div>
+        </div>
+      </div>
+      <div class="scroll">
+        <div class="card">
+          <div class="row">
+            <div class="grow">
+              <div style="font-size:15px;font-weight:600;color:#1A2138">演示一班</div>
+              <div class="muted" style="margin-top:3px">42 人 · 周三 3-4 节 · 第 3 教学楼 201</div>
+            </div>
+            <span class="badge b-green">录入完成</span>
+          </div>
+          <div class="row" style="margin-top:12px;gap:10px">
+            <div style="text-align:center;background:#F5F8F7;border-radius:11px;padding:8px 0;flex:1">
+              <div style="font-size:17px;font-weight:700;color:#0E9E8C">82.6</div><div class="muted" style="font-size:10px">班级平均分</div>
+            </div>
+            <div style="text-align:center;background:#F5F8F7;border-radius:11px;padding:8px 0;flex:1">
+              <div style="font-size:17px;font-weight:700;color:#1A2138">92.9%</div><div class="muted" style="font-size:10px">及格率</div>
+            </div>
+            <div style="text-align:center;background:#F5F8F7;border-radius:11px;padding:8px 0;flex:1">
+              <div style="font-size:17px;font-weight:700;color:#1A2138">98</div><div class="muted" style="font-size:10px">最高分</div>
+            </div>
+          </div>
+          <div class="row" style="justify-content:space-between;font-size:11px;color:#8A93A6;margin:12px 0 5px"><span>成绩录入进度</span><span style="color:#0E9E8C;font-weight:600">42/42（100%）</span></div>
+          <div class="pbar"><i style="width:100%"></i></div>
+          <div class="row" style="gap:8px;margin-top:12px">
+            <span class="goto grow" style="text-align:center;padding:9px 0">查看学生名单</span>
+            <span class="goto grow" style="text-align:center;padding:9px 0;background:#EBF1FF;color:#3D6BFF">查看统计报表</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="row">
+            <div class="grow">
+              <div style="font-size:15px;font-weight:600;color:#1A2138">演示二班</div>
+              <div class="muted" style="margin-top:3px">40 人 · 周三 5-6 节 · 第 3 教学楼 305</div>
+            </div>
+            <span class="badge b-amber">录入中</span>
+          </div>
+          <div class="row" style="margin-top:12px;gap:10px">
+            <div style="text-align:center;background:#F5F8F7;border-radius:11px;padding:8px 0;flex:1">
+              <div style="font-size:17px;font-weight:700;color:#0E9E8C">79.4</div><div class="muted" style="font-size:10px">已录平均分</div>
+            </div>
+            <div style="text-align:center;background:#F5F8F7;border-radius:11px;padding:8px 0;flex:1">
+              <div style="font-size:17px;font-weight:700;color:#D9911F">28</div><div class="muted" style="font-size:10px">未录入人数</div>
+            </div>
+            <div style="text-align:center;background:#F5F8F7;border-radius:11px;padding:8px 0;flex:1">
+              <div style="font-size:17px;font-weight:700;color:#1A2138">30%</div><div class="muted" style="font-size:10px">录入进度</div>
+            </div>
+          </div>
+          <div class="row" style="justify-content:space-between;font-size:11px;color:#8A93A6;margin:12px 0 5px"><span>成绩录入进度</span><span style="color:#D9911F;font-weight:600">12/40（30%）</span></div>
+          <div class="pbar"><i style="width:30%;background:linear-gradient(90deg,#E8A33D,#F2C14E)"></i></div>
+          <div class="row" style="gap:8px;margin-top:12px">
+            <span class="goto grow" style="text-align:center;padding:9px 0">查看学生名单</span>
+            <span class="goto grow" style="text-align:center;padding:9px 0;background:#EBF1FF;color:#3D6BFF">查看统计报表</span>
+          </div>
+        </div>
+        <div class="card" style="background:linear-gradient(135deg,#E5F6F3,#F0FAF7);border:1px solid #C4EAE2">
+          <div class="row" style="gap:10px">
+            <div style="width:34px;height:34px;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center;color:#0E9E8C;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></div>
+            <div class="grow">
+              <div style="font-size:12.5px;font-weight:600;color:#0B7A6C">批量录入提醒</div>
+              <div class="muted" style="margin-top:2px;color:#4E9488;line-height:1.5">演示二班还有 28 人未录入。进入学生名单后可点击右下角「批量录入」。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="navbar mint">
+        <div class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>工作台</div>
+        <div class="ni on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>班级</div>
+        <div class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="15"/></svg>统计</div>
+        <div class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>我的</div>
+      </div>
+    </div>
+    <div class="homebar"><i></i></div>
+  </div>
+</div>
+
+<!-- ================= P9 学生名单 ================= -->
+<div class="phone" id="ph9">
+  <div class="screen">
+    <div class="statusbar"><span>9:41</span><span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4A9.5 9.5 0 0 1 14.5 4"/><path d="M4 6.6A6 6 0 0 1 12 6.6"/><path d="M6.6 9.2a2.6 2.6 0 0 1 2.8 0"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
+    </span></div>
+    <div class="browserbar">
+      <div class="urlpill"><svg width="10" height="12" viewBox="0 0 24 24" fill="none" stroke="#0E9E8C" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="u">prototype.html#ph9</span></div>
+      <div class="bbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+    </div>
+    <div class="page">
+      <div class="appbar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A2138" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <div class="grow">
+          <div class="title">学生名单</div>
+          <div class="sub">计算机网络 · 演示一班 · 42 人</div>
+        </div>
+        <div class="iconbtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+      </div>
+      <div class="scroll" style="gap:10px">
+        <div class="search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A6AEC0" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          搜索姓名或学号
+        </div>
+        <div class="chips">
+          <div class="chip on">全部 42</div>
+          <div class="chip">已录入 34</div>
+          <div class="chip">未录入 8</div>
+          <div class="chip">审核中</div>
+        </div>
+        <div class="stu">
+          <div class="ava" style="background:linear-gradient(135deg,#3D6BFF,#6A8CFF)">演</div>
+          <div class="grow"><div style="font-size:14px;font-weight:600;color:#1A2138">演示学生甲 <span class="muted" style="font-weight:400">· DEMOSTU001</span></div><div class="muted" style="margin-top:2px">计算机网络 · 已发布</div></div>
+          <span class="badge b-green">已录入</span>
+          <div style="font-size:16px;font-weight:700;color:#3D6BFF;width:30px;text-align:right">87</div>
+        </div>
+        <div class="stu">
+          <div class="ava" style="background:linear-gradient(135deg,#12A594,#2BC4A9)">演</div>
+          <div class="grow"><div style="font-size:14px;font-weight:600;color:#1A2138">演示学生乙 <span class="muted" style="font-weight:400">· DEMOSTU002</span></div><div class="muted" style="margin-top:2px">计算机网络 · 待发布</div></div>
+          <span class="badge b-amber">审核中</span>
+          <div style="font-size:16px;font-weight:700;color:#3D6BFF;width:30px;text-align:right">92</div>
+        </div>
+        <div class="stu">
+          <div class="ava" style="background:linear-gradient(135deg,#7A5CF0,#9D7BFF)">演</div>
+          <div class="grow"><div style="font-size:14px;font-weight:600;color:#1A2138">演示学生丙 <span class="muted" style="font-weight:400">· DEMOSTU003</span></div><div class="muted" style="margin-top:2px">计算机网络 · 已发布</div></div>
+          <span class="badge b-green">已录入</span>
+          <div style="font-size:16px;font-weight:700;color:#3D6BFF;width:30px;text-align:right">78</div>
+        </div>
+        <div class="stu">
+          <div class="ava" style="background:linear-gradient(135deg,#F07A2E,#F2A14E)">演</div>
+          <div class="grow"><div style="font-size:14px;font-weight:600;color:#1A2138">演示学生丁 <span class="muted" style="font-weight:400">· DEMOSTU004</span></div><div class="muted" style="margin-top:2px">计算机网络 · 未提交成绩</div></div>
+          <span class="badge b-gray">未录入</span>
+          <div style="font-size:16px;font-weight:700;color:#C4CAD6;width:30px;text-align:right">--</div>
+        </div>
+        <div class="stu">
+          <div class="ava" style="background:linear-gradient(135deg,#3D6BFF,#6A8CFF)">演</div>
+          <div class="grow"><div style="font-size:14px;font-weight:600;color:#1A2138">演示学生戊 <span class="muted" style="font-weight:400">· DEMOSTU005</span></div><div class="muted" style="margin-top:2px">计算机网络 · 已发布</div></div>
+          <span class="badge b-green">已录入</span>
+          <div style="font-size:16px;font-weight:700;color:#3D6BFF;width:30px;text-align:right">85</div>
+        </div>
+        <div class="stu">
+          <div class="ava" style="background:linear-gradient(135deg,#12A594,#2BC4A9)">演</div>
+          <div class="grow"><div style="font-size:14px;font-weight:600;color:#1A2138">演示学生己 <span class="muted" style="font-weight:400">· DEMOSTU006</span></div><div class="muted" style="margin-top:2px">计算机网络 · 未提交成绩</div></div>
+          <span class="badge b-gray">未录入</span>
+          <div style="font-size:16px;font-weight:700;color:#C4CAD6;width:30px;text-align:right">--</div>
+        </div>
+        <div class="muted" style="text-align:center;padding:2px 0">— 上拉加载更多（剩余 36 人） —</div>
+      </div>
+      <div class="fab">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        批量录入
+      </div>
+    </div>
+    <div class="homebar"><i></i></div>
+  </div>
+</div>
+
+<!-- ================= P10 成绩录入 ================= -->
+<div class="phone" id="ph10">
+  <div class="screen">
+    <div class="statusbar"><span>9:41</span><span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4A9.5 9.5 0 0 1 14.5 4"/><path d="M4 6.6A6 6 0 0 1 12 6.6"/><path d="M6.6 9.2a2.6 2.6 0 0 1 2.8 0"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
+    </span></div>
+    <div class="browserbar">
+      <div class="urlpill"><svg width="10" height="12" viewBox="0 0 24 24" fill="none" stroke="#0E9E8C" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="u">prototype.html#ph10</span></div>
+      <div class="bbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+    </div>
+    <div class="page">
+      <div class="appbar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A2138" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <div class="grow">
+          <div class="title">成绩录入</div>
+          <div class="sub">计算机网络 · 演示一班 · 第 8/42 人</div>
+        </div>
+        <span class="badge b-mint">批量模式</span>
+      </div>
+      <div class="scroll" style="gap:12px">
+        <div class="card" style="padding:13px 14px">
+          <div class="row">
+            <div class="ava" style="background:linear-gradient(135deg,#3D6BFF,#6A8CFF);width:44px;height:44px;border-radius:14px;font-size:16px">演</div>
+            <div class="grow" style="margin-left:11px">
+              <div style="font-size:15px;font-weight:600;color:#1A2138">演示学生甲</div>
+              <div class="muted" style="margin-top:3px;font-size:11px;white-space:nowrap">stu001 · 演示一班</div>
+            </div>
+            <div style="text-align:right;flex:none">
+              <div class="badge b-gray">未录入</div>
+            </div>
+          </div>
+          <div class="muted" style="margin-top:9px;padding-top:8px;border-top:1px dashed #EEF1F6;font-size:10.5px">上一位：演示学生乙 92 分 · 下一位：演示学生丙</div>
+        </div>
+        <div class="score-box">
+          <div class="muted">请输入百分制分数</div>
+          <div class="score-num">--<small>分</small></div>
+          <div class="muted" style="color:#0E9E8C">分数范围为 0–100，提交前校验</div>
+        </div>
+        <div class="row" style="gap:8px">
+          <div class="chip" style="flex:1;text-align:center">缺考 0 分</div>
+          <div class="chip" style="flex:1;text-align:center">缓考免录</div>
+          <div class="chip" style="flex:1;text-align:center">作弊 0 分</div>
+        </div>
+      </div>
+      <div style="padding:0 16px 8px;flex:none">
+        <div style="height:44px;border-radius:13px;background:linear-gradient(135deg,#12A594,#19BFA6);color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(18,165,148,.35)">提交并录入下一位</div>
+      </div>
+      <div class="keypad">
+        <div class="key">1</div><div class="key">2</div><div class="key">3</div>
+        <div class="key">4</div><div class="key">5</div><div class="key">6</div>
+        <div class="key">7</div><div class="key">8</div><div class="key">9</div>
+        <div class="key">.</div><div class="key">0</div>
+        <div class="key fn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H8.5a2.5 2.5 0 0 0-4.87.7L3 12v6a2 2 0 0 0 2 2h13a2 2 0 0 0 2-1.6L21 5z"/><line x1="12" y1="9" x2="18" y2="9"/><line x1="8.5" y1="2.7" x2="3.4" y2="12"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="homebar"><i></i></div>
+  </div>
+</div>
+
+<!-- ================= P11 教师成绩统计报表 ================= -->
+<div class="phone" id="ph11">
+  <div class="screen">
+    <div class="statusbar"><span>9:41</span><span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4A9.5 9.5 0 0 1 14.5 4"/><path d="M4 6.6A6 6 0 0 1 12 6.6"/><path d="M6.6 9.2a2.6 2.6 0 0 1 2.8 0"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
+    </span></div>
+    <div class="browserbar">
+      <div class="urlpill"><svg width="10" height="12" viewBox="0 0 24 24" fill="none" stroke="#0E9E8C" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="u">prototype.html#ph11</span></div>
+      <div class="bbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+    </div>
+    <div class="page">
+      <div class="appbar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A2138" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <div class="title grow">成绩统计报表</div>
+        <div class="row" style="gap:5px;background:#F2F4F9;border-radius:9px;padding:5px 9px;font-size:11px;color:#3C4356;font-weight:500">演示一班
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+      <div class="scroll">
+        <div class="card" style="padding:13px 4px">
+          <div class="row">
+            <div class="grow" style="text-align:center"><div style="font-size:21px;font-weight:700;color:#0E9E8C">82.6</div><div class="muted" style="font-size:10.5px">平均分</div></div>
+            <div class="grow" style="text-align:center;border-left:1px solid #EEF1F6"><div style="font-size:21px;font-weight:700;color:#1A2138">92.9%</div><div class="muted" style="font-size:10.5px">及格率</div></div>
+            <div class="grow" style="text-align:center;border-left:1px solid #EEF1F6"><div style="font-size:21px;font-weight:700;color:#1A2138">98</div><div class="muted" style="font-size:10.5px">最高分</div></div>
+            <div class="grow" style="text-align:center;border-left:1px solid #EEF1F6"><div style="font-size:21px;font-weight:700;color:#E5484D">45</div><div class="muted" style="font-size:10.5px">最低分</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-title">分数段分布 <span class="more">42 人</span></div>
+          <svg width="100%" viewBox="0 0 311 152" style="display:block;margin-top:8px">
+            <defs>
+              <linearGradient id="gMint" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#2BC4A9"/>
+                <stop offset="1" stop-color="#12A594"/>
+              </linearGradient>
+            </defs>
+            <line x1="14" y1="120" x2="305" y2="120" stroke="#E6EAF2"/>
+            <rect x="20" y="101" width="34" height="19" rx="5" fill="url(#gMint)"/>
+            <rect x="76" y="82" width="34" height="38" rx="5" fill="url(#gMint)"/>
+            <rect x="132" y="44" width="34" height="76" rx="5" fill="url(#gMint)"/>
+            <rect x="188" y="25" width="34" height="95" rx="5" fill="url(#gMint)"/>
+            <rect x="244" y="82" width="34" height="38" rx="5" fill="url(#gMint)"/>
+            <text x="37" y="94" font-size="10" font-weight="700" fill="#1A2138" text-anchor="middle">3</text>
+            <text x="93" y="75" font-size="10" font-weight="700" fill="#1A2138" text-anchor="middle">6</text>
+            <text x="149" y="37" font-size="10" font-weight="700" fill="#1A2138" text-anchor="middle">12</text>
+            <text x="205" y="18" font-size="10" font-weight="700" fill="#1A2138" text-anchor="middle">15</text>
+            <text x="261" y="75" font-size="10" font-weight="700" fill="#1A2138" text-anchor="middle">6</text>
+            <text x="37" y="136" font-size="9.5" fill="#8A93A6" text-anchor="middle">0-59</text>
+            <text x="93" y="136" font-size="9.5" fill="#8A93A6" text-anchor="middle">60-69</text>
+            <text x="149" y="136" font-size="9.5" fill="#8A93A6" text-anchor="middle">70-79</text>
+            <text x="205" y="136" font-size="9.5" fill="#8A93A6" text-anchor="middle">80-89</text>
+            <text x="261" y="136" font-size="9.5" fill="#8A93A6" text-anchor="middle">90-100</text>
+          </svg>
+          <div class="row" style="gap:14px;margin-top:8px;font-size:10px;color:#8A93A6">
+            <span class="row" style="gap:5px"><i style="width:8px;height:8px;border-radius:2px;background:#12A594;display:block"></i>不及格 3 人</span>
+            <span class="row" style="gap:5px"><i style="width:8px;height:8px;border-radius:2px;background:#F2C14E;display:block"></i>中等 18 人</span>
+            <span class="row" style="gap:5px"><i style="width:8px;height:8px;border-radius:2px;background:#3D6BFF;display:block"></i>优良 21 人</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-title">班级对比 <span class="more">与年级平均</span></div>
+          <div style="margin-top:11px;display:flex;flex-direction:column;gap:9px">
+            <div>
+              <div class="row" style="justify-content:space-between;font-size:11.5px;margin-bottom:4px"><span style="color:#1A2138;font-weight:600">演示一班</span><span style="color:#0E9E8C;font-weight:700">82.6</span></div>
+              <div class="pbar"><i style="width:82.6%"></i></div>
+            </div>
+            <div>
+              <div class="row" style="justify-content:space-between;font-size:11.5px;margin-bottom:4px"><span style="color:#8A93A6">演示二班</span><span style="color:#8A93A6;font-weight:600">79.4</span></div>
+              <div class="pbar"><i style="width:79.4%;background:#B6BECC"></i></div>
+            </div>
+            <div>
+              <div class="row" style="justify-content:space-between;font-size:11.5px;margin-bottom:4px"><span style="color:#8A93A6">年级平均</span><span style="color:#8A93A6;font-weight:600">79.8</span></div>
+              <div class="pbar"><i style="width:79.8%;background:#D5DAE3"></i></div>
+            </div>
+          </div>
+          <div class="muted" style="margin-top:9px;line-height:1.5">本班高于年级平均 2.8 分，在同课程 5 个班中位列第 2。</div>
+        </div>
+        <div class="card" style="background:linear-gradient(135deg,#E5F6F3,#F0FAF7);border:1px solid #C4EAE2">
+          <div style="font-size:12.5px;font-weight:600;color:#0B7A6C;margin-bottom:4px">教学建议</div>
+          <div class="muted" style="color:#4E9488;line-height:1.6">80-89 分段占比最高（35.7%），建议加强中等生辅导，冲击优良；不及格 3 人需重点关注，可安排课后答疑。</div>
+        </div>
+      </div>
+      <div class="navbar mint">
+        <div class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>工作台</div>
+        <div class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>班级</div>
+        <div class="ni on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="15"/></svg>统计</div>
+        <div class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>我的</div>
+      </div>
+    </div>
+    <div class="homebar"><i></i></div>
+  </div>
+</div>
+
+<!-- ================= P12 我的 ================= -->
+<div class="phone" id="ph12">
+  <div class="screen">
+    <div class="statusbar"><span>9:41</span><span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4A9.5 9.5 0 0 1 14.5 4"/><path d="M4 6.6A6 6 0 0 1 12 6.6"/><path d="M6.6 9.2a2.6 2.6 0 0 1 2.8 0"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
+    </span></div>
+    <div class="browserbar">
+      <div class="urlpill"><svg width="10" height="12" viewBox="0 0 24 24" fill="none" stroke="#0E9E8C" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="u">prototype.html#ph12</span></div>
+      <div class="bbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+    </div>
+    <div class="page">
+      <header class="v13-head"><h1>我的</h1></header>
+      <div class="scroll v13-scroll">
+        <section class="card" aria-labelledby="prototype-profile-title">
+          <h2 class="sec-title" id="prototype-profile-title">本人资料</h2>
+          <dl class="v13-profile"><div><dt>姓名</dt><dd>演示学生甲</dd></div><div><dt>班级</dt><dd>演示一班</dd></div><div><dt>登录账号</dt><dd>stu001</dd></div></dl>
+        </section>
+        <nav class="card v13-link-card" aria-label="学业快捷入口">
+          <a class="v13-link-row" href="#ph5"><span class="gico" style="background:#F0EBFF;color:#6950D3"><svg width="18" height="18" aria-hidden="true"><use href="#i-chart"/></svg></span>成绩统计<span class="v13-arrow" aria-hidden="true">›</span></a>
+          <a class="v13-link-row" href="#ph6"><span class="gico" style="background:#FDF3E3;color:#95610E"><svg width="18" height="18" aria-hidden="true"><use href="#i-alert"/></svg></span>学业预警<span class="v13-arrow" aria-hidden="true">›</span></a>
+        </nav>
+        <button class="v13-logout" type="button" onclick="document.getElementById('prototype-logout').showModal()">退出登录</button>
+      </div>
+      <nav class="navbar v13-nav" aria-label="学生导航">
+        <a class="ni" href="#ph2"><svg width="20" height="20" aria-hidden="true"><use href="#i-home"/></svg>首页</a>
+        <a class="ni" href="#ph4"><svg width="20" height="20" aria-hidden="true"><use href="#i-chart"/></svg>成绩</a>
+        <a class="ni" href="#ph-rest"><svg width="20" height="20" aria-hidden="true"><use href="#i-game"/></svg>学习休息</a>
+        <a class="ni" href="#ph12" aria-current="page"><svg width="20" height="20" aria-hidden="true"><use href="#i-user"/></svg>我的</a>
+      </nav>
+    </div>
+    <div class="homebar"><i></i></div>
+  </div>
+</div>
+
+<!-- ================= 学习休息 ================= -->
+<div class="phone" id="ph-rest">
+  <div class="screen">
+    <div class="statusbar"><span>9:41</span><span class="sb-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4A9.5 9.5 0 0 1 14.5 4"/><path d="M4 6.6A6 6 0 0 1 12 6.6"/><path d="M6.6 9.2a2.6 2.6 0 0 1 2.8 0"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
+    </span></div>
+    <div class="browserbar">
+      <div class="urlpill"><svg width="10" height="12" viewBox="0 0 24 24" fill="none" stroke="#0E9E8C" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="u">prototype.html#ph-rest</span></div>
+      <div class="bbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+    </div>
+    <div class="page">
+      <header class="v13-head"><h1>学习休息</h1></header>
+      <div class="scroll v13-scroll">
+        <section class="card row" style="gap:12px"><span class="v13-game" aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="#f88e82" d="M2 4h12v8H2zM18 4h12v8H18z"/><path fill="#ffd088" d="M2 15h12v8H2zM18 15h12v8H18z"/></svg></span><span class="grow"><strong>打砖块</strong><span class="muted" style="display:block;margin-top:4px">拖动挡板接球，击碎砖块得分。</span></span><span class="v13-arrow" aria-hidden="true">›</span></section>
+        <section class="card row" style="gap:12px"><span class="v13-game" aria-hidden="true"><svg viewBox="0 0 32 32"><g fill="#aebdff"><circle cx="8" cy="8" r="5"/><circle cx="24" cy="8" r="5"/><circle cx="16" cy="22" r="5"/></g><circle cx="16" cy="13" r="5" fill="#ffd088"/></svg></span><span class="grow"><strong>贪吃泡泡龙</strong><span class="muted" style="display:block;margin-top:4px">点按发射，消除相连的同色泡泡。</span></span><span class="v13-arrow" aria-hidden="true">›</span></section>
+      </div>
+      <nav class="navbar v13-nav" aria-label="学生导航">
+        <a class="ni" href="#ph2"><svg width="20" height="20" aria-hidden="true"><use href="#i-home"/></svg>首页</a>
+        <a class="ni" href="#ph4"><svg width="20" height="20" aria-hidden="true"><use href="#i-chart"/></svg>成绩</a>
+        <a class="ni" href="#ph-rest" aria-current="page"><svg width="20" height="20" aria-hidden="true"><use href="#i-game"/></svg>学习休息</a>
+        <a class="ni" href="#ph12"><svg width="20" height="20" aria-hidden="true"><use href="#i-user"/></svg>我的</a>
+      </nav>
+    </div>
+    <div class="homebar"><i></i></div>
+  </div>
+</div>
+
+<dialog id="prototype-logout" aria-labelledby="prototype-logout-title">
+  <form method="dialog">
+    <strong id="prototype-logout-title">退出登录</strong>
+    <p>退出后需要重新登录。</p>
+    <button>取消</button>
+    <a href="#ph1" onclick="document.getElementById('prototype-logout').close()">确认退出</a>
+  </form>
+</dialog>
+
+</body>
+</html>

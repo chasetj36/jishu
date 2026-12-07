@@ -1,0 +1,40 @@
+# 本地归档与旧发布包
+/归档/
+*.zip
+
+# 构建输出、日志与本地工具
+target/
+*.class
+*.jar
+*.log
+*.pid
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+Desktop.ini
+__pycache__/
+.venv/
+.pytest_cache/
+
+# 本地配置、凭据与数据库备份
+.env
+.env.*
+!.env.example
+**/config/application*.properties
+**/config/application*.yml
+**/config/application*.yaml
+application-local.*
+application-private.*
+application-secret.*
+application-secrets.*
+.my.cnf
+my.ini
+mysql*.cnf
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
+*.sql.gz
